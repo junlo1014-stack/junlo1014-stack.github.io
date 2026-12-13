@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>福岡三日行程 12/19–12/21</title>
+<style>
+:root{
+  --kon:#16213a;
+  --kon-2:#1c2a48;
+  --rule:#30446c;
+  --kinari:#f3ede1;
+  --mute:#a7b2ca;
+  --aka:#ef6b5a;      --aka-d:#b23a2a;
+  --murasaki:#b79aec; --murasaki-d:#6a47b0;
+  --ki:#f2c65a;       --ki-d:#8a5d00;
+  --ao:#5ec4d8;
+  --step:3600ms;
+  --serif:"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","Noto Sans CJK TC","Source Han Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1424}
+body{font-family:var(--sans);color:var(--kinari);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--ao);outline-offset:3px;border-radius:8px}
+
+/* 1920×1080 舞台，依視窗等比縮放 */
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
+  background:var(--kon);display:grid;grid-template-columns:44px 1fr;overflow:hidden}
+.obi{display:block}
+.main{min-width:0;min-height:0;padding:30px 40px 22px 32px;display:grid;
+  grid-template-rows:78px minmax(0,1fr) 30px;row-gap:18px}
+
+/* 標題列 */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.title{display:flex;align-items:flex-end;gap:22px}
+h1{font-family:var(--serif);font-weight:700;font-size:62px;line-height:1;letter-spacing:.05em;margin:0}
+.dates{margin:0 0 3px;display:flex;flex-direction:column;gap:5px;font-size:17px;color:var(--mute);
+  border-left:1px solid var(--rule);padding-left:20px}
+.dates span:first-child{color:var(--kinari);font-size:20px}
+.controls{display:flex;align-items:center;gap:18px}
+.seg-ctl{display:flex;gap:2px;background:var(--kon-2);border:1px solid var(--rule);border-radius:10px;padding:4px}
+.seg-ctl button{height:40px;padding:0 16px;border-radius:7px;font-size:17px;color:var(--mute);
+  display:flex;align-items:center;gap:8px}
+.seg-ctl button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.seg-ctl button:hover{color:var(--kinari)}
+.seg-ctl button[aria-pressed="true"]{background:var(--kinari);color:var(--kon);font-weight:600}
+.cats{display:flex;gap:8px}
+.cats button{height:40px;padding:0 15px;border-radius:999px;border:1px solid var(--rule);font-size:17px;color:var(--mute)}
+.cats button:hover:not(:disabled){color:var(--kinari);border-color:var(--mute)}
+.cats button[aria-pressed="true"]{border-color:var(--ao);background:var(--ao);color:var(--kon);font-weight:600}
+.cats button:disabled{opacity:.3;cursor:not-allowed}
+.play{height:48px;padding:0 20px 0 18px;border-radius:10px;background:var(--ao);color:var(--kon);
+  font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}
+.play svg{width:16px;height:16px}
+.play .i-pause{display:none}
+.playing .play .i-play{display:none}
+.playing .play .i-pause{display:block}
+
+/* 三天路線 */
+.board{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 482px;column-gap:24px}
+.day{min-width:0}
+.dayhead{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px;
+  width:100%;height:80px;padding:2px 8px 12px;text-align:left;border-bottom:1px solid var(--rule);
+  border-radius:10px 10px 0 0;transition:opacity .25s}
+.dayhead:hover{background:rgba(243,237,225,.04)}
+.dayhead .date{font-family:var(--serif);font-size:40px;font-weight:700;line-height:1.05;color:var(--c)}
+.dayhead .wd{font-size:18px}
+.dayhead .theme{grid-column:1/-1;font-size:16px;color:var(--mute);margin-top:7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day.off .dayhead{opacity:.35}
+
+.route{list-style:none;margin:0;padding:0}
+.route li{position:relative;height:66px}
+.stop{position:relative;z-index:2;display:grid;grid-template-columns:62px 40px minmax(0,1fr);
+  align-items:center;width:100%;height:66px;text-align:left;border-radius:10px;transition:opacity .25s}
+.stop:hover{background:rgba(243,237,225,.05)}
+.stop .t{text-align:right;font-size:17px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stop .node{display:grid;place-items:center;height:100%}
+.stop .dot{width:26px;height:26px;border-radius:50%;background:var(--kinari);border:4px solid var(--c);
+  display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--kon);
+  transition:transform .2s,background-color .2s,border-color .2s,box-shadow .2s}
+.stop .lab{min-width:0;padding-left:10px}
+.stop .lab b{display:block;font-size:20px;font-weight:600;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop .lab small{display:block;font-size:14.5px;line-height:1.3;color:var(--mute);margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop.sel{background:linear-gradient(90deg,rgba(94,196,216,.17),rgba(94,196,216,0) 88%)}
+.stop.sel .t{color:var(--kinari)}
+.stop.sel .dot{background:var(--ao);border-color:var(--ao);transform:scale(1.22);box-shadow:0 0 0 6px rgba(94,196,216,.22)}
+.stop.sel .lab b{color:var(--ao)}
+
+/* 站與站之間的線：線型代表交通方式 */
+.seg{position:absolute;z-index:1;left:82px;top:-33px;height:66px;margin-left:-3px;
+  border-left:6px solid var(--c);transform-origin:top;transition:opacity .25s}
+.seg.walk{border-left-style:dotted}
+.seg.bus,.seg.taxi{border-left-style:dashed}
+.seg.flight{border-left:9px double var(--c);margin-left:-4.5px}
+.seg.none{border-left-width:2px;margin-left:-1px;opacity:.7}
+.modeb{position:absolute;z-index:3;left:71px;top:-11px;width:22px;height:22px;border-radius:50%;
+  background:var(--c);color:var(--kon);display:grid;place-items:center;transition:opacity .25s}
+.modeb svg{width:14px;height:14px}
+li.dim .stop,li.dim .seg,li.dim .modeb{opacity:.2}
+li.dim .stop.sel{opacity:1}
+
+/* 右側：航班住宿與車票式細節 */
+.side{min-height:0;margin-left:12px;display:grid;grid-template-rows:auto minmax(0,1fr);row-gap:18px}
+.trip{padding:2px 2px 0}
+.trip dl{display:grid;grid-template-columns:50px 1fr;row-gap:12px;margin:0}
+.trip dt{font-size:15px;color:var(--mute);padding-top:2px}
+.trip dd{margin:0}
+.trip dd b{display:block;font-size:17px;font-weight:600;line-height:1.35}
+.trip dd span{display:block;font-size:15px;color:var(--mute);line-height:1.4}
+.trip p{margin:12px 0 0;font-size:14.5px;color:var(--mute)}
+
+.ticket{--k:1;position:relative;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  background:var(--kinari);color:var(--kon);border-radius:4px 14px 14px 4px;overflow:hidden;
+  -webkit-mask:radial-gradient(circle at 0 14px,transparent 7px,#000 7.5px) 0 0/100% 28px repeat-y;
+  mask:radial-gradient(circle at 0 14px,transparent 7px,#000 7.5px) 0 0/100% 28px repeat-y}
+.ticket::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--tc)}
+.tk-in{min-height:0;overflow:hidden;padding:32px 30px 8px 38px}
+.tk-in.swap{animation:swap .18s ease-out}
+.tk-meta{display:flex;justify-content:space-between;margin:0;font-size:16px;color:#566381}
+.tk-time{margin:12px 0 0;font-size:calc(30px*var(--k));font-weight:700;font-variant-numeric:tabular-nums}
+.tk-title{font-family:var(--serif);font-size:calc(35px*var(--k));line-height:1.28;margin:6px 0 0;font-weight:700}
+.tk-cat{margin:12px 0 0}
+.tk-cat span{display:inline-block;padding:2px 12px;border:1.5px solid var(--td);color:var(--td);
+  border-radius:999px;font-size:15px;font-weight:600}
+.tk-sec{margin:16px 0 0;border-top:1px dashed #c6bba3;padding-top:12px}
+.tk-sec dt{font-size:calc(14.5px*var(--k));font-weight:700;color:var(--td);margin-top:calc(12px*var(--k))}
+.tk-sec dt:first-child{margin-top:0}
+.tk-sec dd{margin:3px 0 0;font-size:calc(17px*var(--k));line-height:1.55}
+.tk-foot{padding:14px 30px 22px 38px;border-top:1px dashed #c6bba3;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:12px;column-gap:12px;align-items:center}
+.tk-list{margin:0;font-size:15px;color:#566381;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-map{font-size:16px;font-weight:600;color:var(--kon);text-decoration:none;
+  border:1.5px solid var(--kon);border-radius:8px;padding:6px 14px;white-space:nowrap}
+.tk-map:hover{background:var(--kon);color:var(--kinari)}
+.tk-nav{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tk-nav button{height:46px;border-radius:9px;font-size:17px;font-weight:600}
+.tk-nav .prev{border:1.5px solid var(--kon)}
+.tk-nav .next{background:var(--kon);color:var(--kinari)}
+.tk-nav button:hover{filter:brightness(1.12)}
+.tk-prog{grid-column:1/-1;height:4px;margin-top:-2px;background:#e1d6c0;border-radius:2px;overflow:hidden;visibility:hidden}
+.tk-prog i{display:block;height:100%;width:0;background:var(--td)}
+.playing .tk-prog{visibility:visible}
+.playing .tk-prog i{animation:prog var(--step) linear forwards}
+
+/* 圖例 */
+.foot{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--mute)}
+.legend{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+.legend li{display:flex;align-items:center;gap:9px}
+.ln{display:inline-block;width:34px;border-top:5px solid var(--mute)}
+.ln.walk{border-top-style:dotted}
+.ln.bus{border-top-style:dashed}
+.ln.flight{border-top:8px double var(--mute)}
+.lg-ico{width:20px;height:20px;border-radius:50%;background:var(--mute);color:var(--kon);display:grid;place-items:center}
+.lg-ico svg{width:13px;height:13px}
+.keys{margin:0}
+.keys kbd{font-family:var(--sans);font-size:13px;color:var(--kinari);border:1px solid var(--rule);border-radius:5px;
+  padding:1px 6px;margin:0 2px;background:var(--kon-2)}
+
+@keyframes draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes swap{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes prog{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:no-preference){
+  .loading .seg{animation:draw .45s ease-out backwards;animation-delay:var(--delay)}
+  .loading .stop .dot{animation:pop .32s ease-out backwards;animation-delay:var(--delay)}
+  .loading .modeb{animation:fade .3s ease-out backwards;animation-delay:var(--delay)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tk-in.swap{animation:none}
+}
+</style>
+</head>
+<body class="loading">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="m-rail" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M5 1.5h6A2.5 2.5 0 0 1 13.5 4v6a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 10V4A2.5 2.5 0 0 1 5 1.5ZM4.6 3.7v3h6.8v-3ZM5.7 8.4a.95.95 0 1 0 0 1.9a.95.95 0 1 0 0-1.9ZM10.3 8.4a.95.95 0 1 0 0 1.9a.95.95 0 1 0 0-1.9Z"/>
+    <path d="M5 12.6 3.6 14.8M11 12.6l1.4 2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  </symbol>
+  <symbol id="m-bus" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M3 3h10a1.6 1.6 0 0 1 1.6 1.6v7H1.4v-7A1.6 1.6 0 0 1 3 3ZM2.8 4.6v2.8h2.6V4.6ZM6.7 4.6v2.8h2.6V4.6ZM10.6 4.6v2.8h2.6V4.6Z"/>
+    <circle cx="4.5" cy="12.4" r="1.5" fill="currentColor"/><circle cx="11.5" cy="12.4" r="1.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="m-taxi" viewBox="0 0 16 16">
+    <path fill="currentColor" fill-rule="evenodd" d="M6.7 2h2.6v1.5H6.7ZM5.2 4h5.6l1.7 3h1A1.5 1.5 0 0 1 15 8.5v3H1v-3A1.5 1.5 0 0 1 2.5 7h1ZM6 5.3 5.1 7h2.3V5.3ZM8.6 5.3V7h2.3L10 5.3Z"/>
+    <circle cx="4.3" cy="11.7" r="1.6" fill="currentColor"/><circle cx="11.7" cy="11.7" r="1.6" fill="currentColor"/>
+  </symbol>
+  <symbol id="m-flight" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 15c-.6 0-1-.5-1-1.2V10L2 7V5.4l5 1.6V3.8L5.4 2.6V1L8 1.8l2.6-.8v1.6L9 3.8V7l5-1.6V7l-5 3v3.8c0 .7-.4 1.2-1 1.2Z"/>
+  </symbol>
+</svg>
+
+<div id="stage">
+  <!-- 博多織「献上」紋樣的腰帶 -->
+  <svg class="obi" width="44" height="1080" aria-hidden="true">
+    <defs>
+      <pattern id="kenjo" width="44" height="72" patternUnits="userSpaceOnUse">
+        <rect width="44" height="72" fill="#efe6d3"/>
+        <rect x="0" width="5" height="72" fill="#1c2a4a"/>
+        <rect x="7" width="1.6" height="72" fill="#7d5bb5"/>
+        <rect x="10.2" width="1.6" height="72" fill="#d4513f"/>
+        <rect x="32.2" width="1.6" height="72" fill="#e2ad3c"/>
+        <rect x="35.4" width="1.6" height="72" fill="#3a9fb5"/>
+        <rect x="39" width="5" height="72" fill="#1c2a4a"/>
+        <path d="M22 5 27 12.5 24.2 21.5 27 30.5 22 38 17 30.5 19.8 21.5 17 12.5Z" fill="#1c2a4a"/>
+        <circle cx="22" cy="55" r="7" fill="#d4513f"/>
+        <circle cx="22" cy="55" r="3.3" fill="#efe6d3"/>
+        <circle cx="22" cy="55" r="1.4" fill="#d4513f"/>
+      </pattern>
+    </defs>
+    <rect width="44" height="1080" fill="url(#kenjo)"/>
+  </svg>
+
+  <div class="main">
+    <header class="top">
+      <div class="title">
+        <h1>福岡三日行程</h1>
+        <p class="dates"><span>12/19（六）到 12/21（一）</span><span>博多、太宰府、天神、百道濱</span></p>
+      </div>
+      <div class="controls">
+        <div class="seg-ctl" role="group" aria-label="選擇天數">
+          <button type="button" data-day="0" aria-pressed="true">三天</button>
+          <button type="button" data-day="1" aria-pressed="false" style="--c:var(--aka)"><i></i>12/19</button>
+          <button type="button" data-day="2" aria-pressed="false" style="--c:var(--murasaki)"><i></i>12/20</button>
+          <button type="button" data-day="3" aria-pressed="false" style="--c:var(--ki)"><i></i>12/21</button>
+        </div>
+        <div class="cats" role="group" aria-label="依類別標出站點">
+          <button type="button" data-cat="景點" aria-pressed="false">景點</button>
+          <button type="button" data-cat="餐飲" aria-pressed="false">餐飲</button>
+          <button type="button" data-cat="購物" aria-pressed="false">購物</button>
+          <button type="button" data-cat="交通" aria-pressed="false">交通</button>
+          <button type="button" data-cat="住宿" aria-pressed="false">住宿</button>
+        </div>
+        <button type="button" class="play" aria-pressed="false">
+          <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.5 1.8v12.4L14 8Z"/></svg>
+          <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h3.6v12H3ZM9.4 2H13v12H9.4Z"/></svg>
+          <span>播放導覽</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="board">
+      <section class="day" data-d="1" style="--c:var(--aka)">
+        <button type="button" class="dayhead" data-day="1" aria-pressed="false">
+          <span class="date">12/19</span><span class="wd">週六</span>
+          <span class="theme">抵達福岡，博多和中洲散步</span>
+        </button>
+        <ol class="route" aria-label="12/19 行程"></ol>
+      </section>
+      <section class="day" data-d="2" style="--c:var(--murasaki)">
+        <button type="button" class="dayhead" data-day="2" aria-pressed="false">
+          <span class="date">12/20</span><span class="wd">週日</span>
+          <span class="theme">太宰府半日，天神逛街看夜景</span>
+        </button>
+        <ol class="route" aria-label="12/20 行程"></ol>
+      </section>
+      <section class="day" data-d="3" style="--c:var(--ki)">
+        <button type="button" class="dayhead" data-day="3" aria-pressed="false">
+          <span class="date">12/21</span><span class="wd">週一</span>
+          <span class="theme">福岡塔和百道濱，博多站，搭機回台</span>
+        </button>
+        <ol class="route" aria-label="12/21 行程"></ol>
+      </section>
+
+      <aside class="side">
+        <div class="trip">
+          <dl>
+            <dt>去程</dt><dd><b>12/19（六）星宇 JX842</b><span>桃園 07:45 起飛，福岡 11:00 抵達</span></dd>
+            <dt>回程</dt><dd><b>12/21（一）星宇 JX841</b><span>福岡 19:10 起飛，桃園 20:50 抵達</span></dd>
+            <dt>住宿</dt><dd><b>博多東急REIホテル</b><span>入住 15:00，退房 10:00，博多口走約 3 分</span></dd>
+          </dl>
+          <p>時間都是當地時間，日本比台灣快 1 小時。</p>
+        </div>
+
+        <article class="ticket" id="ticket" aria-live="polite">
+          <div class="tk-in" id="tkIn">
+            <p class="tk-meta"><span id="tkDay"></span><span id="tkPos"></span></p>
+            <p class="tk-time" id="tkTime"></p>
+            <h2 class="tk-title" id="tkTitle"></h2>
+            <p class="tk-cat"><span id="tkCat"></span></p>
+            <dl class="tk-sec" id="tkSec"></dl>
+          </div>
+          <div class="tk-foot">
+            <p class="tk-list" id="tkList"></p>
+            <a class="tk-map" id="tkMap" href="#" target="_blank" rel="noopener">在 Google 地圖開啟</a>
+            <div class="tk-nav">
+              <button type="button" class="prev" id="prev">上一站</button>
+              <button type="button" class="next" id="next">下一站</button>
+            </div>
+            <div class="tk-prog"><i id="prog"></i></div>
+          </div>
+        </article>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <ul class="legend">
+        <li><i class="ln walk"></i>步行</li>
+        <li><i class="ln"></i><span class="lg-ico"><svg aria-hidden="true"><use href="#m-rail"/></svg></span>電車、地下鐵</li>
+        <li><i class="ln bus"></i><span class="lg-ico"><svg aria-hidden="true"><use href="#m-bus"/></svg></span>公車</li>
+        <li><i class="ln bus"></i><span class="lg-ico"><svg aria-hidden="true"><use href="#m-taxi"/></svg></span>計程車</li>
+        <li><i class="ln flight"></i><span class="lg-ico"><svg aria-hidden="true"><use href="#m-flight"/></svg></span>飛機</li>
+      </ul>
+      <p class="keys">點站名看細節　<kbd>←</kbd><kbd>→</kbd> 換站　<kbd>空白鍵</kbd> 播放或暫停　<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 選天　<kbd>0</kbd> 看全部</p>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function(){
+  const DAYS = [
+    {d:1, date:'12/19', wd:'週六', c:'var(--aka)',      cd:'var(--aka-d)',      list:'福岡第一天'},
+    {d:2, date:'12/20', wd:'週日', c:'var(--murasaki)', cd:'var(--murasaki-d)', list:'福岡第二天'},
+    {d:3, date:'12/21', wd:'週一', c:'var(--ki)',       cd:'var(--ki-d)',       list:'福岡第三天'}
+  ];
+
+  // mode：從上一站到這一站的交通方式
+  const S = [
+    // 12/19（六）
+    {d:1,time:'07:45–11:00',short:'星宇 JX842',sub:'桃園 05:45 報到',full:'星宇 JX842 桃園 → 福岡',cat:'交通',mode:null,
+     tr:'清晨 5:00 從家裡搭 Uber 到桃園機場第一航廈',key:'05:45 到桃園機場報到，台灣 07:45 起飛，日本 11:00 抵達',note:'日本比台灣快 1 小時',q:'臺灣桃園國際機場 第一航廈',ls:''},
+    {d:1,time:'11:00–11:45',short:'福岡機場 入境',sub:'出示 Visit Japan Web',full:'福岡機場國際線：入境',cat:'交通',mode:'flight',
+     tr:'',key:'入境約 30–60 分，入境審查和海關都出示 Visit Japan Web 的 QR code',note:'海關是全家一起申報，一起過關；出海關後照「国内線・地下鉄」指標往右走進アクセスホール，出門到 5 號乘車處搭免費接駁巴士',q:'福岡空港 国際線ターミナル',ls:'①'},
+    {d:1,time:'11:45–12:30',short:'飯店寄放行李',sub:'博多東急REI',full:'博多東急REI：寄放行李',cat:'住宿',mode:'rail',
+     tr:'免費接駁巴士到國內線航廈約 10 分，再搭地下鐵空港線 2 站到博多約 5 分，博多口走約 3 分',key:'先寄放行李，入住 15:00 起',note:'接駁巴士白天 6–7 分一班；地下鐵大人 260、小學生 130 日圓，可以刷西瓜卡',q:'博多東急REIホテル',ls:'②'},
+    {d:1,time:'12:45–14:00',short:'一蘭 本社總本店',sub:'午餐，博多豚骨拉麵',full:'午餐：一蘭 本社總本店',cat:'餐飲',mode:'rail',
+     tr:'走到地下鐵博多站，空港線 2 站到中洲川端，2 號出口走 1 分',key:'博多豚骨拉麵',note:'排太久：改去運河城的一蘭（方形碗），或飯店對面的大地のうどん',q:'一蘭 本社総本店',ls:'③'},
+    {d:1,time:'14:00–14:30',short:'川端通商店街',sub:'飾り山笠、紅豆麻糬湯',full:'川端通商店街・ぜんざい廣場',cat:'景點',mode:'walk',
+     tr:'步行 6 分',key:'看飾り山笠，兩人分一碗紅豆麻糬湯',note:'紅豆麻糬湯只收現金',q:'川端ぜんざい広場',ls:'④'},
+    {d:1,time:'14:30–15:00',short:'櫛田神社',sub:'飾り山笠、千年銀杏',full:'櫛田神社',cat:'景點',mode:'walk',
+     tr:'步行 3 分',key:'飾り山笠、千年銀杏',note:'',q:'櫛田神社 福岡',ls:'⑤'},
+    {d:1,time:'15:00–15:45',short:'博多運河城',sub:'15:00 白天噴水秀',full:'博多運河城',cat:'購物',mode:'walk',
+     tr:'步行 3 分',key:'15:00 白天噴水秀',note:'想買運動鞋可以逛 Alpen',q:'キャナルシティ博多',ls:'⑥'},
+    {d:1,time:'15:45–16:15',short:'東長寺',sub:'福岡大佛',full:'東長寺',cat:'景點',mode:'walk',
+     tr:'步行 9 分',key:'福岡大佛（100 日圓）',note:'16:45 關門',q:'東長寺 福岡市博多区',ls:'⑦'},
+    {d:1,time:'16:15–17:30',short:'回飯店休息',sub:'check-in、補眠',full:'回飯店 check-in、休息',cat:'住宿',mode:'walk',
+     tr:'步行 7 分',key:'清晨就出門，先補眠',note:'入住 15:00 起',q:'博多東急REIホテル',ls:'②'},
+    {d:1,time:'17:30–18:15',short:'博多站聖誕市集',sub:'熱紅酒、限定馬克杯',full:'博多站前聖誕市集',cat:'景點',mode:'walk',
+     tr:'步行 5 分',key:'熱紅酒、限定馬克杯',note:'順便上 AMU 頂樓看夜景',q:'博多駅前広場',ls:'⑧'},
+    {d:1,time:'19:00–20:30',short:'中洲屋台 小島商店',sub:'晚餐，明太歐姆蛋',full:'晚餐：中洲屋台 小島商店',cat:'餐飲',mode:'walk',
+     tr:'18:15 出發，步行約 18 分，路上可看運河城 18:30 燈飾秀',key:'19:00 開，開門前就去排隊；明太歐姆蛋、山藥明太鐵板燒、地雞',note:'排太久或沒開：同一排的伸龍（明太起司餃子）、ひでちゃんラーメン。下雨屋台可能不營業，改去博多站 DEITOS 2F 的博多めん街道',q:'屋台 小島商店 中洲',ls:'⑨'},
+    {d:1,time:'20:30–21:30',short:'運河城投影秀',sub:'21:00 開演',full:'運河城 21:00 投影秀',cat:'景點',mode:'walk',
+     tr:'步行 6 分',key:'中洲燈飾、運河城 21:00 投影秀',note:'看完走回飯店約 13 分，約 21:30 到。當晚 PayPay 巨蛋有 TXT 演唱會，晚上全程走路，避開地下鐵人潮',q:'キャナルシティ博多',ls:'⑥'},
+    // 12/20（日）
+    {d:2,time:'08:00–08:30',short:'藍瓶咖啡 天神店',sub:'外帶咖啡',full:'藍瓶咖啡 天神店',cat:'餐飲',mode:null,
+     tr:'07:45 從飯店出發，走到地下鐵博多站，空港線 3 站到天神',key:'外帶咖啡',note:'時間緊，外帶最保險',q:'ブルーボトルコーヒー 天神',ls:'②'},
+    {d:2,time:'08:30–09:00',short:'西鐵往太宰府',sub:'急行約 29 分',full:'西鐵福岡（天神）站 → 太宰府',cat:'交通',mode:'walk',
+     tr:'步行 2 分',key:'搭終點寫「太宰府」的急行，約 29 分',note:'約 480 日圓，可以刷西瓜卡',q:'西鉄福岡(天神)駅',ls:'③'},
+    {d:2,time:'09:00–09:30',short:'太宰府表參道',sub:'梅枝餅、隈研吾星巴克',full:'太宰府表參道：星巴克、かさの家',cat:'餐飲',mode:'rail',
+     tr:'太宰府站出站就是表參道',key:'かさの家現烤梅枝餅、隈研吾設計的星巴克',note:'',q:'スターバックス 太宰府天満宮表参道店',ls:'④⑤'},
+    {d:2,time:'09:30–10:30',short:'太宰府天滿宮',sub:'新本殿、太鼓橋',full:'太宰府天滿宮',cat:'景點',mode:'walk',
+     tr:'步行 3 分',key:'新本殿、太鼓橋',note:'',q:'太宰府天満宮',ls:'⑥'},
+    {d:2,time:'10:30–11:45',short:'九州國立博物館',sub:'卑彌呼之鏡特展',full:'九州國立博物館',cat:'景點',mode:'walk',
+     tr:'步行 12 分',key:'特別展「卑彌呼之鏡」',note:'',q:'九州国立博物館',ls:'⑦'},
+    {d:2,time:'11:45–13:15',short:'一蘭 太宰府參道店',sub:'午餐，五角形的碗',full:'午餐：一蘭 太宰府參道店',cat:'餐飲',mode:'walk',
+     tr:'步行 13 分',key:'五角形的碗',note:'只有 16 席，太擠就改去博物館旁的いいの字，或太宰府站旁的 Umenokura 烏龍麵',q:'一蘭 太宰府参道店',ls:'⑧'},
+    {d:2,time:'13:15–15:30',short:'PARCO、mina 天神',sub:'On 鞋、3COINS',full:'天神逛街：福岡PARCO → mina 天神',cat:'購物',mode:'rail',
+     tr:'西鐵約 30 分回天神',key:'PARCO 6F 村田運動買 On 鞋、mina 天神 3COINS',note:'',q:'福岡パルコ',ls:'⑨⑩'},
+    {d:2,time:'15:30–17:30',short:'大濠公園',sub:'湖畔散步、看日落',full:'大濠公園',cat:'景點',mode:'rail',
+     tr:'地下鐵空港線 2 站（天神 → 大濠公園）',key:'湖畔散步，17:15 左右看日落；福岡市美術館吉田博展最後一天',note:'下雨：改看福岡市美術館，或提早回天神',q:'大濠公園',ls:'⑪'},
+    {d:2,time:'17:30–18:45',short:'燒肉ベンジャミン',sub:'晚餐，17:30 訂位',full:'晚餐：燒肉ベンジャミン',cat:'餐飲',mode:'rail',
+     tr:'空港線 1 站（大濠公園 → 赤坂），再走約 6 分',key:'17:30 訂位',note:'TableCheck 訂位，電話 092-716-1231；地址 福岡市中央区警固1-13-9',q:'福岡市中央区警固1-13-9',ls:'⑫'},
+    {d:2,time:'18:45–20:15',short:'teamLab 光之祭',sub:'福岡城跡，要預約',full:'teamLab 福岡城跡 光之祭',cat:'景點',mode:'walk',
+     tr:'步行約 10 分',key:'18:15–22:00，週末大人 2,500 日圓',note:'要事先預約入場時段',q:'福岡城跡 チームラボ',ls:'⑬'},
+    {d:2,time:'20:15–21:30',short:'天神聖誕市集',sub:'市役所前廣場',full:'天神聖誕市集（市役所前）',cat:'景點',mode:'walk',
+     tr:'步行約 20 分',key:'光之森開到 22:00、市役所前開到 23:00',note:'',q:'福岡市役所 ふれあい広場',ls:'⑭'},
+    {d:2,time:'21:30',short:'天神南站回博多',sub:'搭七隈線',full:'天神南站：搭七隈線回博多',cat:'交通',mode:'walk',
+     tr:'步行',key:'天神南 → 博多，回飯店休息',note:'TXT 演唱會約 19:00–20:00 散場，空港線會很擠，所以改搭七隈線，或搭計程車',q:'天神南駅',ls:'⑮'},
+    // 12/21（一）
+    {d:3,time:'07:30–07:45',short:'退房寄放行李',sub:'保管到傍晚',full:'博多東急REI：退房、寄放行李',cat:'住宿',mode:null,
+     tr:'',key:'請櫃台保管行李到傍晚',note:'退房 10:00 前',q:'博多東急REIホテル',ls:'①'},
+    {d:3,time:'07:45–09:00',short:'早餐 DACOMECCA',sub:'7:00 開，常排隊',full:'早餐：DACOMECCA',cat:'餐飲',mode:'walk',
+     tr:'步行 9 分',key:'7:00 開，常排隊，早點去',note:'或改去博多一番街',q:'ダコメッカ',ls:'②'},
+    {d:3,time:'09:00–09:30',short:'博多巴士總站',sub:'搭 306 號公車',full:'博多巴士總站：搭 306 號公車',cat:'交通',mode:'walk',
+     tr:'步行 7 分',key:'1F 6 號乘車處上車，「福岡タワー南口」下車',note:'後門上車、前門下車，上下車都要刷西瓜卡',q:'博多バスターミナル',ls:'③'},
+    {d:3,time:'09:30–10:15',short:'福岡塔',sub:'123 公尺展望室',full:'福岡塔',cat:'景點',mode:'bus',
+     tr:'306 號公車約 30 分',key:'9:30 開門，123 公尺展望室',note:'大人 1,000 日圓',q:'福岡タワー',ls:'④'},
+    {d:3,time:'10:15–11:45',short:'百道濱海濱公園',sub:'海邊散步',full:'百道濱海濱公園',cat:'景點',mode:'walk',
+     tr:'步行 5 分',key:'海邊散步',note:'想看 PayPay 巨蛋可以順路走過去',q:'シーサイドももち海浜公園',ls:'⑤'},
+    {d:3,time:'12:30–13:45',short:'牛腸鍋おおやま',sub:'午餐，KITTE 博多 9F',full:'午餐：牛腸鍋おおやま（KITTE 博多 9F）',cat:'餐飲',mode:'bus',
+     tr:'11:45 搭 306 號公車回博多，約 30 分；趕時間就搭計程車',key:'博多牛腸鍋',note:'週一天神一帶容易塞車；想吃水炊鍋可以改去同層的華味鳥',q:'博多もつ鍋 おおやま KITTE博多',ls:'⑥'},
+    {d:3,time:'13:45–14:45',short:'寶可夢中心、Nintendo',sub:'博多マルイ、AMU 8F',full:'寶可夢中心・Nintendo FUKUOKA',cat:'購物',mode:'walk',
+     tr:'寶可夢中心在同一棟，下樓即到；Nintendo 在旁邊的 AMU 8F',key:'寶可夢中心（博多マルイ 2F）、Nintendo FUKUOKA（AMU 8F），也可以逛 Hands',note:'',q:'ポケモンセンターフクオカ',ls:'⑦⑧'},
+    {d:3,time:'14:45–15:15',short:'藍瓶咖啡 博多',sub:'限定藤編馬克杯',full:'藍瓶咖啡 博多咖啡館',cat:'餐飲',mode:'walk',
+     tr:'步行 5 分',key:'博多限定藤編馬克杯',note:'西日本城市大樓 1F，8:00–20:00',q:'ブルーボトルコーヒー 博多カフェ',ls:'⑨'},
+    {d:3,time:'15:15–16:15',short:'博多站買伴手禮',sub:'マイング、迷你可頌',full:'博多站買伴手禮：マイング、みやげもん市場',cat:'購物',mode:'walk',
+     tr:'步行 5 分',key:'ミニヨン迷你可頌',note:'新鮮水果和含肉製品（豚骨拉麵包也算）不能帶回台灣；明太子入境要走紅線申報',q:'マイング 博多駅',ls:'⑩'},
+    {d:3,time:'16:15–16:45',short:'拿行李去機場',sub:'搭計程車',full:'回飯店拿行李，搭計程車去機場',cat:'住宿',mode:'walk',
+     tr:'步行 3 分',key:'前一晚用 DiDi 預約，或請櫃台叫車',note:'',q:'博多東急REIホテル',ls:'①'},
+    {d:3,time:'16:45–19:10',short:'福岡機場國際線',sub:'退稅、報到、晚餐',full:'福岡機場國際線：退稅、報到、晚餐',cat:'交通',mode:'taxi',
+     tr:'計程車約 15 分',key:'託運行李前先辦退稅：機台刷護照，或手機連 Customs_WiFi_For_TaxRefund（密碼 jcustoms）用 Visit Japan Web 辦。綠色就完成，紅色要到海關出示商品',note:'辦完到星宇櫃台報到託運，再到 FOOD HALL 吃晚餐',q:'福岡空港 国際線ターミナル',ls:'⑪'},
+    {d:3,time:'19:10–20:50',short:'星宇 JX841',sub:'台灣 20:50 抵達',full:'星宇 JX841 福岡 → 桃園',cat:'交通',mode:'none',
+     tr:'',key:'日本 19:10 起飛，台灣 20:50 抵達',note:'落地後在一航入境大廳外搭 Uber 回家',q:'臺灣桃園國際機場 第一航廈',ls:''}
+  ];
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // 依視窗等比縮放，永遠不捲動
+  const stage = $('#stage');
+  function fit(){
+    const w = window.innerWidth, h = window.innerHeight, s = Math.min(w/1920, h/1080);
+    stage.style.transform = `translate(${(w-1920*s)/2}px,${(h-1080*s)/2}px) scale(${s})`;
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  // 建立三條路線
+  const lis = [], stops = [], count = {1:0, 2:0, 3:0};
+  S.forEach((s, g) => {
+    s.g = g; s.n = ++count[s.d];
+    const route = document.querySelector(`.day[data-d="${s.d}"] .route`);
+    const li = document.createElement('li');
+    li.style.setProperty('--delay', ((s.d-1)*160 + s.n*60) + 'ms');
+    if (s.n > 1) {
+      const seg = document.createElement('span');
+      seg.className = 'seg ' + (s.mode || 'none');
+      seg.title = s.tr || '';
+      li.appendChild(seg);
+      if (['rail','bus','taxi','flight'].includes(s.mode)) {
+        const b = document.createElement('span');
+        b.className = 'modeb';
+        b.title = s.tr || {flight:'飛機'}[s.mode] || '';
+        b.innerHTML = `<svg aria-hidden="true"><use href="#m-${s.mode}"/></svg>`;
+        li.appendChild(b);
+      }
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'stop';
+    btn.setAttribute('aria-label', `${DAYS[s.d-1].date} 第 ${s.n} 站，${s.time}，${s.full}`);
+    btn.innerHTML = `<span class="t">${esc(s.time.split('–')[0])}</span>` +
+      `<span class="node"><span class="dot">${s.n}</span></span>` +
+      `<span class="lab"><b>${esc(s.short)}</b><small>${esc(s.sub)}</small></span>`;
+    btn.addEventListener('click', () => { stopPlay(); select(g); });
+    li.appendChild(btn);
+    route.appendChild(li);
+    lis.push(li); stops.push(btn);
+  });
+  setTimeout(() => document.body.classList.remove('loading'), 2600);
+
+  // 狀態
+  let sel = 0, day = 0, cat = null, timer = null;
+  const STEP = 3600;
+  document.documentElement.style.setProperty('--step', STEP + 'ms');
+
+  const visible = s => (day === 0 || s.d === day) && (!cat || s.cat === cat);
+  const visList = () => S.filter(visible).map(s => s.g);
+
+  function render(){
+    S.forEach((s, i) => {
+      lis[i].classList.toggle('dim', !visible(s));
+      stops[i].classList.toggle('sel', i === sel);
+      if (i === sel) stops[i].setAttribute('aria-current', 'step'); else stops[i].removeAttribute('aria-current');
+    });
+    $$('.day').forEach(el => el.classList.toggle('off', day !== 0 && +el.dataset.d !== day));
+    $$('[data-day]').forEach(b => {
+      const on = +b.dataset.day === day && (day !== 0 || !!b.closest('.seg-ctl'));
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $$('.cats button').forEach(b => {
+      const c = b.dataset.cat;
+      b.disabled = !S.some(s => (day === 0 || s.d === day) && s.cat === c);
+      b.setAttribute('aria-pressed', String(cat === c));
+    });
+  }
+
+  const ticket = $('#ticket'), tkIn = $('#tkIn');
+  function fitTicket(){
+    let k = 1;
+    ticket.style.setProperty('--k', k);
+    while (tkIn.scrollHeight > tkIn.clientHeight + 1 && k > 0.7) {
+      k = +(k - 0.04).toFixed(2);
+      ticket.style.setProperty('--k', k);
+    }
+  }
+  function renderTicket(s){
+    const D = DAYS[s.d-1];
+    ticket.style.setProperty('--tc', D.c);
+    ticket.style.setProperty('--td', D.cd);
+    $('#tkDay').textContent = `${D.date} ${D.wd}`;
+    $('#tkPos').textContent = `第 ${s.n} 站，共 12 站`;
+    $('#tkTime').textContent = s.time;
+    $('#tkTitle').textContent = s.full;
+    $('#tkCat').textContent = s.cat;
+    const rows = [['交通（到這一站）', s.tr], ['重點', s.key], ['備註・備案', s.note]].filter(r => r[1]);
+    $('#tkSec').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    $('#tkList').textContent = s.ls ? `地圖清單「${D.list}」${s.ls}` : '';
+    $('#tkMap').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.q);
+    $('#tkMap').setAttribute('aria-label', `在 Google 地圖開啟 ${s.full}`);
+    tkIn.classList.remove('swap'); void tkIn.offsetWidth; tkIn.classList.add('swap');
+    fitTicket();
+  }
+
+  function select(g, focus){
+    sel = g;
+    render();
+    renderTicket(S[g]);
+    if (focus) stops[g].focus();
+  }
+  function step(dir, wrap){
+    const v = visList();
+    if (!v.length) return null;
+    const i = v.indexOf(sel);
+    if (i === -1) return v[dir > 0 ? 0 : v.length - 1];
+    const j = i + dir;
+    if (j < 0 || j >= v.length) return wrap ? v[(j + v.length) % v.length] : null;
+    return v[j];
+  }
+  function ensureVisible(){
+    if (!visible(S[sel])) { const v = visList(); if (v.length) select(v[0]); else render(); }
+    else render();
+  }
+
+  // 天數與類別
+  function setDay(n){
+    day = n;
+    if (cat && !S.some(s => (day === 0 || s.d === day) && s.cat === cat)) cat = null;
+    if (day !== 0 && S[sel].d !== day) { const v = visList(); if (v.length) { select(v[0]); return; } }
+    ensureVisible();
+  }
+  $$('.seg-ctl [data-day]').forEach(b => b.addEventListener('click', () => { stopPlay(); setDay(+b.dataset.day); }));
+  $$('.dayhead').forEach(b => b.addEventListener('click', () => {
+    stopPlay(); const n = +b.dataset.day; setDay(day === n ? 0 : n);
+  }));
+  $$('.cats button').forEach(b => b.addEventListener('click', () => {
+    stopPlay(); cat = (cat === b.dataset.cat) ? null : b.dataset.cat; ensureVisible();
+  }));
+
+  // 上一站、下一站
+  $('#prev').addEventListener('click', () => { stopPlay(); const g = step(-1, true); if (g != null) select(g); });
+  $('#next').addEventListener('click', () => { stopPlay(); const g = step(1, true); if (g != null) select(g); });
+
+  // 播放導覽
+  const playBtn = $('.play'), prog = $('#prog');
+  function restartProg(){ prog.style.animation = 'none'; void prog.offsetWidth; prog.style.animation = ''; }
+  function startPlay(){
+    const v = visList();
+    if (!v.length) return;
+    document.body.classList.add('playing');
+    playBtn.setAttribute('aria-pressed', 'true');
+    playBtn.querySelector('span').textContent = '暫停導覽';
+    if (!visible(S[sel]) || sel === v[v.length - 1]) select(v[0]);
+    restartProg();
+    timer = setInterval(() => {
+      const g = step(1, false);
+      if (g == null) { stopPlay(); return; }
+      select(g); restartProg();
+    }, STEP);
+  }
+  function stopPlay(){
+    if (timer) clearInterval(timer);
+    timer = null;
+    document.body.classList.remove('playing');
+    playBtn.setAttribute('aria-pressed', 'false');
+    playBtn.querySelector('span').textContent = '播放導覽';
+  }
+  playBtn.addEventListener('click', () => timer ? stopPlay() : startPlay());
+
+  // 鍵盤
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const onStop = document.activeElement && document.activeElement.classList.contains('stop');
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault(); stopPlay(); const g = step(1, true); if (g != null) select(g, onStop);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); stopPlay(); const g = step(-1, true); if (g != null) select(g, onStop);
+    } else if (e.key === ' ') {
+      e.preventDefault(); timer ? stopPlay() : startPlay();
+    } else if (['0','1','2','3'].includes(e.key)) {
+      stopPlay(); setDay(+e.key);
+    } else if (e.key === 'Escape') {
+      stopPlay(); cat = null; setDay(0);
+    }
+  });
+  document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+  select(0);
+})();
+</script>
+</body>
+</html>
