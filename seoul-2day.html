@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>首爾兩天一夜行程</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+body{margin:0;background:#0F1A3A}
+a{color:#0B6B3A}a:hover{color:#064D29}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #FFD166;outline-offset:2px}
+@media (min-width:980px){.mapcol{position:sticky;top:20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="background: #0F1A3A; color: #FFFFFF; font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 16px; line-height: 1.6; padding: clamp(22px, 4vw, 48px) clamp(14px, 4vw, 48px)">
+<div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 26px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 40px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; display: flex; flex-wrap: wrap; gap: 0 16px; font-size: 16px; color: #C9D3EE"><span>2027 年 3 月 13 日（六）到 14 日（日）</span><span>兩人</span></p>
+    <h1 style="margin: 0; font-weight: 900; font-size: clamp(48px, 9vw, 104px); line-height: 1.05; letter-spacing: .02em">首爾兩天一夜</h1>
+  </div>
+  <p style="margin: 0; display: flex; align-items: baseline; gap: 10px; font-size: 17px"><span style="font-weight: 900; font-size: clamp(40px, 6vw, 68px); line-height: 1; color: #6FE0A0">{{ countNum }}</span><span>{{ countText }}</span></p>
+</header>
+
+<div role="group" aria-label="選擇日期" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+  <sc-for list="{{ days }}" as="d" hint-placeholder-count="2">
+    <button type="button" onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="border: 1px solid {{ d.line }}; border-radius: 16px; background: {{ d.bg }}; color: {{ d.fg }}; padding: 12px clamp(12px, 2vw, 22px); min-height: 64px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+      <span style="font-weight: 700; font-size: clamp(18px, 2.2vw, 24px); line-height: 1.3">{{ d.name }}</span>
+      <span style="font-size: 14px">{{ d.sum }}</span>
+    </button>
+  </sc-for>
+</div>
+
+<main style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 26px">
+
+  <section aria-label="當天時間表" style="flex: 1.35 1 520px; min-width: 0; box-sizing: border-box; background: #FFFFFF; color: #16213A; border-radius: 20px; padding: clamp(16px, 2.4vw, 28px) clamp(8px, 1.8vw, 22px)">
+    <h2 style="margin: 0 8px 4px; font-weight: 700; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3">{{ title }}</h2>
+    <p style="margin: 0 8px 12px; font-size: 15px; color: #4A5673">點一站看怎麼去、要注意什麼，路線圖會亮出那段車。</p>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{ stops }}" as="s" hint-placeholder-count="8">
+        <li style="border-radius: 14px; background: {{ s.bg }}">
+          <button type="button" onClick="{{ s.pick }}" aria-expanded="{{ s.on }}" style="width: 100%; min-height: 56px; border: 0; background: none; padding: 8px 10px; display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 12px; text-align: left">
+            <span style="justify-self: start; min-width: 58px; box-sizing: border-box; padding: 3px 0; border-radius: 10px; background: {{ s.tbg }}; color: {{ s.tfg }}; text-align: center; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums">{{ s.t }}</span>
+            <span style="display: flex; flex-direction: column; min-width: 0">
+              <span style="font-weight: 700; font-size: 17px; line-height: 1.4">{{ s.name }}</span>
+              <span style="font-size: 14px; color: #4A5673">{{ s.sub }}</span>
+            </span>
+          </button>
+          <sc-if value="{{ s.on }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 14px 14px 84px; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+              <sc-if value="{{ s.hasRide }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; padding: 8px 12px; border-radius: 10px; background: #FFFFFF; border: 1px solid #BFD9C9"><span style="font-weight: 700; color: #0B6B3A">怎麼去　</span>{{ s.ride }}</p>
+              </sc-if>
+              <p style="margin: 0">{{ s.detail }}</p>
+              <sc-if value="{{ s.hasTip }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; color: #4A5673">{{ s.tip }}</p>
+              </sc-if>
+            </div>
+          </sc-if>
+        </li>
+      </sc-for>
+    </ol>
+  </section>
+
+  <section class="mapcol" aria-label="捷運路線示意圖" style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 12px">
+    <div style="position: relative; width: min(100%, 430px); aspect-ratio: 400 / 590; border-radius: 20px; overflow: hidden; background: #1A2853">
+      <svg viewBox="0 12 400 590" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block">
+        <g fill="none" stroke-width="7" stroke-linecap="round" opacity="{{ dim }}">
+          <path stroke="#00A84D" d="M120 190H350Q370 190 370 210V484"></path>
+          <path stroke="#EF7C1C" d="M120 70V280"></path>
+          <path stroke="#00A5DE" d="M280 70V260Q280 280 260 280H80Q60 280 60 300V360"></path>
+          <path stroke="#4C9BE8" d="M60 360H46Q26 360 26 380V556"></path>
+        </g>
+        <path d="{{ legA }}" fill="none" stroke="{{ legAc }}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="{{ legB }}" fill="none" stroke="{{ legBc }}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path>
+        <g fill="#1A2853" stroke="#FFFFFF" stroke-width="2.5">
+          <circle cx="120" cy="70" r="7"></circle><circle cx="280" cy="70" r="7"></circle><circle cx="200" cy="190" r="7"></circle><circle cx="280" cy="190" r="7"></circle><circle cx="120" cy="280" r="7"></circle><circle cx="60" cy="360" r="7"></circle><circle cx="370" cy="324" r="7"></circle><circle cx="370" cy="484" r="7"></circle><circle cx="26" cy="556" r="7"></circle>
+        </g>
+        <circle cx="{{ dotX }}" cy="{{ dotY }}" r="13" fill="none" stroke="#FFD166" stroke-width="4" opacity="{{ dotOp }}"></circle>
+        <circle cx="{{ dotX }}" cy="{{ dotY }}" r="5" fill="#FFD166" opacity="{{ dotOp }}"></circle>
+      </svg>
+      <sc-for list="{{ labels }}" as="b" hint-placeholder-count="9">
+        <span style="position: absolute; left: {{ b.x }}; top: {{ b.y }}; transform: {{ b.tf }}; font-size: 14px; font-weight: {{ b.w }}; line-height: 1.25; white-space: nowrap; color: {{ b.c }}; text-align: {{ b.al }}">{{ b.t }}<br><span style="font-size: 12px; font-weight: 400; color: #C9D3EE">{{ b.n }}</span></span>
+      </sc-for>
+    </div>
+    <ul aria-label="路線顏色" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; font-size: 14px; color: #C9D3EE">
+      <li style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 6px; border-radius: 3px; background: #00A84D"></span>2 號線</li>
+      <li style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 6px; border-radius: 3px; background: #EF7C1C"></span>3 號線</li>
+      <li style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 6px; border-radius: 3px; background: #00A5DE"></span>4 號線</li>
+      <li style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 6px; border-radius: 3px; background: #4C9BE8"></span>機場快線</li>
+    </ul>
+    <div style="width: min(100%, 430px); min-height: 60px; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 10px">
+      <button type="button" onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="上一站" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .6); background: none; color: #FFFFFF; opacity: {{ prevOp }}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <p aria-live="polite" style="margin: 0; text-align: center; line-height: 1.45"><span style="font-weight: 700; font-size: 18px">{{ curT }}　{{ curName }}</span><br><span style="font-size: 14px; color: #C9D3EE">{{ curLeg }}</span></p>
+      <button type="button" onClick="{{ next }}" disabled="{{ noNext }}" aria-label="下一站" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .6); background: none; color: #FFFFFF; opacity: {{ nextOp }}; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+    </div>
+  </section>
+</main>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 26px">
+  <section aria-label="出發前待辦" style="flex: 1.35 1 520px; min-width: 0; box-sizing: border-box; background: #FFFFFF; color: #16213A; border-radius: 20px; padding: clamp(16px, 2.4vw, 28px)">
+    <h2 style="margin: 0 0 4px; font-weight: 700; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3">出發前待辦</h2>
+    <p style="margin: 0 0 12px; font-size: 15px; color: #4A5673">已完成 {{ doneCount }} / {{ todoCount }}。勾選只存在這台裝置。</p>
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{ todos }}" as="k" hint-placeholder-count="8">
+        <li>
+          <button type="button" role="checkbox" aria-checked="{{ k.on }}" onClick="{{ k.pick }}" style="width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: {{ k.bg }}; padding: 8px 10px; display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 12px; text-align: left">
+            <span aria-hidden="true" style="margin-top: 2px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 7px; border: 2px solid {{ k.line }}; background: {{ k.box }}; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 14 14" style="opacity: {{ k.tick }}"><path d="M2.5 7.5 5.5 10.5 11.5 3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+            <span style="display: flex; flex-direction: column"><span style="font-weight: 500; font-size: 16px; text-decoration: {{ k.deco }}">{{ k.t }}</span><span style="font-size: 14px; color: #4A5673">{{ k.when }}</span></span>
+          </button>
+        </li>
+      </sc-for>
+    </ul>
+  </section>
+
+  <section aria-label="交通小抄" style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; border: 1px solid rgba(255, 255, 255, .35); border-radius: 20px; padding: clamp(16px, 2.4vw, 28px); display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-weight: 700; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3">交通小抄</h2>
+    <div><h3 style="margin: 0; font-size: 17px; color: #6FE0A0">去程：6001 機場巴士</h3><p style="margin: 2px 0 0; font-size: 15px; color: #E4E9F7">仁川第一航廈 1 樓 5B 月台上車，成人 17,000 韓元，直達東大門，不用轉車，約 1.5 小時。</p></div>
+    <div><h3 style="margin: 0; font-size: 17px; color: #6FE0A0">回程：機場快線普通車</h3><p style="margin: 2px 0 0; font-size: 15px; color: #E4E9F7">首爾站上車，每人約 4,750 韓元，約 61 分鐘。在「인천공항1터미널」下車，終點寫「검암」的車到不了機場。</p></div>
+    <div><h3 style="margin: 0; font-size: 17px; color: #6FE0A0">市區：兩天共 7 段地鐵</h3><p style="margin: 2px 0 0; font-size: 15px; color: #E4E9F7">只用到 2、3、4 號線和機場快線，轉車只有 3/14 早上在忠武路站兩次。兩人各一張 T-money，地鐵 10 公里內 1,550 韓元。</p></div>
+    <p style="margin: 0; font-size: 14px; color: #C9D3EE">車程照 2026/12 查到的假日時刻表估算，出發前再確認一次。</p>
+  </section>
+</div>
+
+</div>
+</div>
+</template>
+<script>
+class DCLogic { constructor() { this.props = {}; } setState(p) { const n = typeof p === 'function' ? p(this.state) : p; this.state = { ...this.state, ...n }; __update(); } forceUpdate() { __update(); } }
+
+class Component extends DCLogic {
+  state = { day: 0, stop: 0, done: this.load() };
+  load() { try { return JSON.parse(localStorage.getItem('seoul2027-todo') || '{}') || {}; } catch (e) { return {}; } }
+  save(d) { try { localStorage.setItem('seoul2027-todo', JSON.stringify(d)); } catch (e) {} }
+  G = '#00A84D'; O = '#EF7C1C'; B = '#00A5DE'; A = '#4C9BE8';
+  P = { anguk: [120, 70], hyehwa: [280, 70], e4: [200, 190], ddp: [280, 190], seoul: [60, 360], seongsu: [370, 324], samseong: [370, 484], t1: [26, 556] };
+  DAYS = [
+    { name: '3/13（六）', sum: '廣藏市場、聖水洞、星空圖書館、烤肉', title: '3/13（六）抵達、聖水洞、COEX', stops: [
+      { t: '07:05', name: '桃園起飛（BR170）', sub: '桃園第二航廈 → 仁川第一航廈', detail: '05:00 左右到機場。機場捷運首班來不及，要另外安排交通。' },
+      { t: '10:30', name: '抵達仁川第一航廈', sub: '入境、買 6001 車票', p: 't1', detail: '在 1 樓售票處或售票機買 6001 車票，成人 17,000 韓元，從 5 號門出去到 5B 月台上車。', tip: '售票機有中文介面，可以刷信用卡。大約 11:30 上車。' },
+      { t: '13:00', name: '飯店寄放行李', sub: '東大門歷史文化公園站一帶', p: 'ddp', detail: '6001 直達東大門，下車後先寄放行李，晚上回來再辦入住。' },
+      { t: '13:15', name: '廣藏市場午餐', sub: '綠豆煎餅、麻藥飯捲', p: 'e4', detail: '從飯店走約 15 分鐘，逛到 13:55。吃完走到乙支路 4 街站搭車。', tip: '小吃街每天 9:00～23:00。' },
+      { t: '14:30', name: '聖水洞', sub: '必去，逛到 17:15', p: 'seongsu', ride: '乙支路 4 街站搭 2 號線，往 왕십리・성수 方向，7 站，約 14 分，不用轉車。', a: [this.G, 'M200 190H350Q370 190 370 210V324'], detail: '3 號出口出來沿延武場街逛：Olive Young N、DIOR、Point of View、MUSINSA、AMORE。', tip: '快閃店每週都在換，出發前一週再查。' },
+      { t: '17:45', name: 'COEX 星空圖書館', sub: '必去，待到 18:30', p: 'samseong', ride: '聖水站 1 號月台搭 2 號線，往 잠실・강남 方向，8 站，約 17 分。', a: [this.G, 'M370 324V484'], detail: '三成站走地下通道進 COEX Mall。13 公尺高的書牆，免費入場，22:00 關門。', tip: '聖水站 4 號月台是往 신설동 的支線，不要搭。' },
+      { t: '18:40', name: '味贊王鹽烤肉晚餐', sub: '必去，三成直營店，吃到 20:10', p: 'samseong', detail: '從圖書館走約 8 分鐘。3.5 公分厚切、熟成 14 天的五花肉，店員全程代烤；一份 18,000 韓元，第一次點同一種肉至少 2 份。', tip: '要等很久就改去熟成到乙支路店：2 號線坐 16 站到乙支路 3 街站，現場候位。' },
+      { t: '21:00', name: '回飯店', sub: '還有精神再逛 DDP、Doota', p: 'ddp', ride: '走約 12 分鐘到三成站，搭 2 號線往 잠실・성수 方向，14 站，約 28 分，不用轉車。', a: [this.G, 'M370 484V210Q370 190 350 190H280'], detail: 'DDP 戶外廣場整晚開放，Doota 開到 24:00。', tip: '車只開到 성수 的話，在聖水站等下一班。' }
+    ] },
+    { name: '3/14（日）', sum: '北村、部隊鍋、駱山城牆、樂天超市', title: '3/14（日）北村、駱山、回程', stops: [
+      { t: '09:30', name: '退房、寄放行李', sub: '行李下午再回來拿', p: 'ddp', detail: '退房後把行李寄在飯店，14:30 回來拿。' },
+      { t: '10:05', name: '北村韓屋村', sub: '逛到 11:10', p: 'anguk', ride: '4 號線往 사당 方向 1 站，在忠武路下樓換 3 號線往 대화・구파발 方向 3 站，車程約 8 分，不含轉車。', a: [this.B, 'M280 190V260Q280 280 260 280H120'], b: [this.O, 'M120 280V70'], detail: '安國站出來走上去。核心區只開放 10:00～17:00，是住宅區，請小聲。' },
+      { t: '11:45', name: '松炭崔家部隊鍋', sub: '午餐，惠化站旁', p: 'hyehwa', ride: '安國站搭 3 號線往 오금 方向 3 站，在忠武路上樓換 4 號線往 불암산・진접 方向 3 站，車程約 12 分。', a: [this.O, 'M120 70V280'], b: [this.B, 'M120 280H260Q280 280 280 260V70'], detail: '香腸多、加起司的松炭式部隊鍋，1969 年創業的老店。', tip: '拉麵要另外加點。每天 11:00～22:00。' },
+      { t: '13:00', name: '駱山城牆', sub: '走到 14:15', p: 'hyehwa', detail: '惠化站 2 號出口往上走約 15 分鐘到駱山公園，再沿城牆走下來到東大門，全程約 1 小時 15 分。', tip: '前段是上坡，穿好走的鞋。下雨就改逛 DDP、Doota。' },
+      { t: '14:30', name: '回飯店拿行李', sub: '從東大門走約 15 分鐘', p: 'ddp', detail: '拿了行李直接下到東大門歷史文化公園站。' },
+      { t: '15:10', name: '首爾站樂天超市', sub: '買伴手禮到 15:50', p: 'seoul', ride: '東大門歷史文化公園站搭 4 號線，往 사당・오이도 方向，4 站，約 8 分。', a: [this.B, 'M280 190V260Q280 280 260 280H80Q60 280 60 300V360'], detail: '零食、海苔、美妝一次買齊，行李可以免費寄放，也有打包台。', tip: '含肉的泡麵、肉乾不能帶回台灣；泡菜、醬料要放託運行李。' },
+      { t: '17:00', name: '仁川第一航廈', sub: '3 樓長榮櫃台報到', p: 't1', ride: '16:00 在首爾站搭機場快線普通車，往 인천공항2터미널 方向，12 站，約 61 分。', a: [this.A, 'M60 360H46Q26 360 26 380V556'], detail: '跟著「공항철도」指標走轉乘通道約 5 分鐘。在「인천공항1터미널」下車，不要坐到第二航廈。', tip: '終點寫「검암」的車到不了機場。' },
+      { t: '19:45', name: '起飛（BR159）', sub: '21:40 抵達桃園第二航廈', detail: '回程機場捷運直達車末班 22:55、普通車末班 23:35，通常來得及。' }
+    ] }
+  ];
+  TODOS = [
+    ['name', '機票姓名更正完成', '最優先；確認新的電子機票和護照一致'],
+    ['hotel', '訂飯店', '東大門歷史文化公園站旁，選可以免費取消的方案'],
+    ['bbq', '訂味贊王鹽三成直營店 3/13 18:40 兩位', '2 月底；先看 Naver Map，不行請飯店代打電話'],
+    ['lib', '看星空圖書館有沒有關閉或整修公告', '2 月底'],
+    ['tpe', '安排 3/13 清晨去桃園機場的交通', '05:00 左右要到第二航廈'],
+    ['card', '填韓國電子入境卡', '3/10 之後，官網免費填'],
+    ['pass', '確認兩人護照效期 6 個月以上', '出發前'],
+    ['app', '下載 Naver Map 和 CatchTable', '出發前'],
+    ['pack', '交通卡、eSIM、韓元現金、旅平險', '出發前；兩人各一張 T-money'],
+    ['seat', '長榮選位、線上報到', '出發前'],
+    ['coat', '帶保暖外套', '3 月中首爾早晚接近 0 度，白天約 10 度']
+  ];
+  LABELS = [
+    ['安國', '北村', 104, 70, 'r'], ['惠化', '部隊鍋、城牆', 296, 70, 'l'], ['乙支路4街', '廣藏市場', 200, 160, 'c'],
+    ['東大門歷史文化公園', '飯店', 266, 216, 'r'], ['忠武路', '轉乘站', 134, 300, 'l'], ['首爾站', '樂天超市', 76, 362, 'l'],
+    ['聖水', '聖水洞', 354, 324, 'r'], ['三成', '星空圖書館、烤肉', 354, 484, 'r'], ['仁川機場第一航廈', '', 42, 548, 'l']
+  ];
+  renderVals() {
+    const { day, stop, done } = this.state;
+    const D = this.DAYS[day], cur = D.stops[stop];
+    const left = Math.ceil((Date.UTC(2027, 2, 12, 16) - Date.now()) / 864e5);
+    const countNum = left > 0 ? String(left) : left > -2 ? 'GO' : '完';
+    const countText = left > 0 ? '天後出發' : left > -2 ? '旅行中' : '旅程結束';
+    const days = this.DAYS.map((d, i) => ({ name: d.name, sum: d.sum, on: i === day, pick: () => this.setState({ day: i, stop: 0 }),
+      bg: i === day ? '#FFFFFF' : 'transparent', fg: i === day ? '#16213A' : '#FFFFFF', line: i === day ? '#FFFFFF' : 'rgba(255,255,255,.55)' }));
+    const stops = D.stops.map((s, i) => ({ t: s.t, name: s.name, sub: s.sub, detail: s.detail, tip: s.tip || '', ride: s.ride || '', hasRide: !!s.ride, hasTip: !!s.tip,
+      on: i === stop, pick: () => this.setState({ stop: i }), bg: i === stop ? '#E6F4EC' : 'transparent', tbg: i === stop ? '#0B6B3A' : '#EEF1F7', tfg: i === stop ? '#FFFFFF' : '#16213A' }));
+    const pt = cur.p ? this.P[cur.p] : null;
+    const tf = { l: 'translate(0, -50%)', r: 'translate(-100%, -50%)', c: 'translate(-50%, -50%)' };
+    const al = { l: 'left', r: 'right', c: 'center' };
+    const labels = this.LABELS.map(([t, n, x, y, a]) => { const hit = pt && Math.abs(pt[0] - x) < 30 && Math.abs(pt[1] - y) < 40;
+      return { t, n, x: (x / 400 * 100) + '%', y: ((y - 12) / 590 * 100) + '%', tf: tf[a], al: al[a], w: hit ? 700 : 500, c: hit ? '#FFD166' : '#FFFFFF' }; });
+    const todos = this.TODOS.map(([id, t, when]) => { const on = !!done[id];
+      return { t, when, on, pick: () => { const d = { ...this.state.done, [id]: !on }; this.save(d); this.setState({ done: d }); },
+        bg: on ? '#F1F4F9' : 'transparent', line: on ? '#0B6B3A' : '#5B6785', box: on ? '#0B6B3A' : '#FFFFFF', tick: on ? 1 : 0, deco: on ? 'line-through' : 'none' }; });
+    return { countNum, countText, days, title: D.title, stops, labels, todos,
+      todoCount: todos.length, doneCount: todos.filter((k) => k.on).length,
+      dim: cur.a ? 0.28 : 1, legA: cur.a ? cur.a[1] : 'M0 0', legAc: cur.a ? cur.a[0] : 'none', legB: cur.b ? cur.b[1] : 'M0 0', legBc: cur.b ? cur.b[0] : 'none',
+      dotX: pt ? pt[0] : 0, dotY: pt ? pt[1] : 0, dotOp: pt ? 1 : 0,
+      curT: cur.t, curName: cur.name, curLeg: cur.ride ? '亮起的是這一段車' : cur.p ? '黃點是現在的位置' : '這一站不在地鐵圖上',
+      prev: () => this.setState({ stop: Math.max(0, stop - 1) }), next: () => this.setState({ stop: Math.min(D.stops.length - 1, stop + 1) }),
+      noPrev: stop === 0, noNext: stop === D.stops.length - 1, prevOp: stop === 0 ? 0.35 : 1, nextOp: stop === D.stops.length - 1 ? 0.35 : 1 };
+  }
+}
+
+(function () {
+  const tpl = document.getElementById('tpl').content, root = document.getElementById('app');
+  const WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/, HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g, BOOL = { checked: 1, disabled: 1 };
+  const get = (path, scope) => path === 'true' ? true : path === 'false' ? false : path.split('.').reduce((o, k) => (o == null ? o : o[k]), scope);
+  const fill = (text, scope) => text.replace(HOLE, (m, p) => { const v = get(p, scope); return v == null ? '' : v; });
+  function build(node, scope, out) {
+    for (const ch of node.childNodes) {
+      if (ch.nodeType === 3) { out.appendChild(document.createTextNode(fill(ch.data, scope))); continue; }
+      if (ch.nodeType !== 1) continue;
+      const tag = ch.localName;
+      if (tag === 'sc-for') {
+        const list = get(WHOLE.exec(ch.getAttribute('list'))[1], scope) || [], as = ch.getAttribute('as');
+        list.forEach((it, i) => { const s = Object.create(scope); s[as] = it; s.$index = i; build(ch, s, out); });
+        continue;
+      }
+      if (tag === 'sc-if') { if (get(WHOLE.exec(ch.getAttribute('value'))[1], scope)) build(ch, scope, out); continue; }
+      const el = document.createElementNS(ch.namespaceURI, tag);
+      for (const a of ch.attributes) {
+        const w = WHOLE.exec(a.value);
+        if (a.name === 'onclick' || a.name === 'onchange') { el[a.name] = w ? get(w[1], scope) : null; continue; }
+        if (w) {
+          const v = get(w[1], scope);
+          if (BOOL[a.name]) { if (v) el.setAttribute(a.name, ''); }
+          else if (v != null) el.setAttribute(a.name, String(v));
+        } else el.setAttribute(a.name, fill(a.value, scope));
+      }
+      build(ch, scope, el); out.appendChild(el);
+    }
+  }
+  function morph(a, b) {
+    let x = a.firstChild, y = b.firstChild;
+    while (y) {
+      const ny = y.nextSibling;
+      if (!x) a.appendChild(y);
+      else if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { const nx = x.nextSibling; a.replaceChild(y, x); x = nx; y = ny; continue; }
+      else if (x.nodeType === 3) { if (x.data !== y.data) x.data = y.data; }
+      else {
+        for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
+        for (const at of y.attributes) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
+        x.onclick = y.onclick; x.onchange = y.onchange;
+        if (x.localName === 'input') x.checked = y.hasAttribute('checked');
+        if (x.localName === 'button') x.disabled = y.hasAttribute('disabled');
+        morph(x, y);
+      }
+      if (x) x = x.nextSibling; y = ny;
+    }
+    while (x) { const nx = x.nextSibling; a.removeChild(x); x = nx; }
+  }
+  let comp = null, ready = false;
+  window.__update = function () { if (!ready) return; const box = document.createElement('div'); build(tpl, comp.renderVals(), box); morph(root, box); };
+  comp = new Component(); ready = true; __update();
+  if (comp.componentDidMount) comp.componentDidMount();
+})();
+</script>
+</body>
+</html>
