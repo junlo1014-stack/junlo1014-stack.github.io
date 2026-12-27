@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>韓語 40 音大冒險</title>
+<meta name="description" content="韓語四十音互動學習：八個關卡，寫字動畫、圖像口訣、點泡泡和挑戰。">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f3f6ff}
+a{color:#2d5fd0}a:hover{color:#1a1d3a}
+button{font:inherit;cursor:pointer}
+button:not(:disabled):active{transform:translate(3px,3px)}
+button:disabled{cursor:default}
+button:focus-visible{outline:4px solid #2d7ff9;outline-offset:3px}
+@keyframes drawA{from{stroke-dashoffset:1400;fill-opacity:0}65%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes drawB{from{stroke-dashoffset:1400;fill-opacity:0}65%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes popA{from{transform:scale(.6)}60%{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes popB{from{transform:scale(.6)}60%{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes shakeA{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fall{from{transform:translateY(-60px) rotate(0deg);opacity:1}to{transform:translateY(460px) rotate(320deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 100vh; background: #f3f6ff; color: #1a1d3a; font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 16px; line-height: 1.6">
+<div style="max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+
+<header style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between">
+  <div style="display: flex; align-items: center; gap: 16px; min-width: 0">
+    <div aria-hidden="true" style="width: 76px; height: 76px; flex: none; border-radius: 22px; background: #ffc233; border: 3px solid #1a1d3a; box-shadow: 5px 5px 0 #1a1d3a; display: flex; align-items: center; justify-content: center; font-family: 'Jua', sans-serif; font-size: 46px; line-height: 1">한</div>
+    <div style="display: flex; flex-direction: column; min-width: 0">
+      <h1 style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 900">韓語 40 音大冒險</h1>
+      <p style="margin: 0; color: #454a6b">八個關卡，每關先認識、再點泡泡、最後挑戰拿星星。</p>
+    </div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px">
+    <div style="padding: 8px 16px; border-radius: 16px; background: #ffffff; border: 3px solid #1a1d3a; display: flex; flex-direction: column; min-width: 86px"><span style="font-size: 13px; color: #454a6b">星星</span><span style="font-family: 'Jua', sans-serif; font-size: 26px; line-height: 1.2">{{ starTotal }} / 24</span></div>
+    <div style="padding: 8px 16px; border-radius: 16px; background: #ffffff; border: 3px solid #1a1d3a; display: flex; flex-direction: column; min-width: 86px"><span style="font-size: 13px; color: #454a6b">已學會</span><span style="font-family: 'Jua', sans-serif; font-size: 26px; line-height: 1.2">{{ learned }} / 40</span></div>
+    <div style="padding: 8px 16px; border-radius: 16px; background: #ffffff; border: 3px solid #1a1d3a; display: flex; flex-direction: column; min-width: 86px"><span style="font-size: 13px; color: #454a6b">經驗值</span><span style="font-family: 'Jua', sans-serif; font-size: 26px; line-height: 1.2">{{ xp }}</span></div>
+  </div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center">
+  <span style="font-size: 14px; color: #454a6b">發音來源</span>
+  <sc-for list="{{ sources }}" as="src" hint-placeholder-count="2">
+    <button onClick="{{ src.pick }}" aria-pressed="{{ src.on }}" style="min-height: 40px; padding: 4px 18px; border-radius: 999px; border: 3px solid #1a1d3a; background: {{ src.bg }}; color: #1a1d3a; font-size: 14px; font-weight: 700">{{ src.label }}</button>
+  </sc-for>
+  <span style="font-size: 13px; color: #454a6b">{{ voiceStatus }}</span>
+</div>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+  <p role="status" style="margin: 0; padding: 10px 14px; border-radius: 14px; background: #ffe3e0; border: 3px solid #1a1d3a; font-size: 14px">{{ note }}</p>
+</sc-if>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 16px">
+  <h2 style="margin: 0; font-size: 20px; font-weight: 900">選一關開始</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 20px">
+    <sc-for list="{{ stages }}" as="st" hint-placeholder-count="8">
+      <button onClick="{{ st.go }}" disabled="{{ st.locked }}" aria-label="{{ st.aria }}" style="text-align: left; min-height: 184px; padding: 16px 18px; border-radius: 22px; border: 3px solid #1a1d3a; box-shadow: 6px 6px 0 #1a1d3a; background: {{ st.bg }}; color: {{ st.fg }}; display: flex; flex-direction: column; gap: 6px">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="padding: 2px 12px; border-radius: 999px; background: #ffffff; border: 2px solid #1a1d3a; color: #1a1d3a; font-size: 14px; font-weight: 700">第 {{ st.n }} 關</span><span style="font-size: 22px; letter-spacing: 2px">{{ st.starText }}</span></span>
+        <span style="font-size: 20px; font-weight: 900">{{ st.name }}</span>
+        <span style="font-family: 'Jua', sans-serif; font-size: 28px; line-height: 1.2; letter-spacing: 3px; white-space: nowrap">{{ st.letters }}</span>
+        <span style="margin-top: auto; font-size: 14px; font-weight: 700">{{ st.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <p style="margin: 0; font-size: 13px; color: #454a6b; max-width: 60em">過關拿到至少一顆星，下一關就會打開。注音和口訣只是幫助記憶的近似說法，實際發音以聽到的聲音為準。進度存在這台裝置的瀏覽器裡。</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ isStage }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+    <button onClick="{{ goHome }}" style="min-height: 44px; padding: 6px 18px; border-radius: 14px; border: 3px solid #1a1d3a; background: #ffffff; color: #1a1d3a; font-weight: 700">回地圖</button>
+    <h2 style="margin: 0; font-size: 22px; font-weight: 900">第 {{ stageNo }} 關　{{ stageName }}</h2>
+    <div style="display: flex; gap: 8px; margin-left: auto">
+      <sc-for list="{{ steps }}" as="sp" hint-placeholder-count="3">
+        <span style="padding: 4px 14px; border-radius: 999px; border: 2px solid #1a1d3a; background: {{ sp.bg }}; font-size: 14px; font-weight: 700">{{ sp.label }}</span>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{ isLearn }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: stretch">
+    <div style="flex: 1 1 300px; min-width: 0; background: #ffffff; border: 3px solid #1a1d3a; box-shadow: 6px 6px 0 #1a1d3a; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <svg viewBox="0 0 300 300" role="img" aria-label="{{ learn.aria }}" style="width: 100%; max-width: 300px; height: auto">
+        <text x="150" y="158" text-anchor="middle" dominant-baseline="central" font-size="215" style="font-family: 'Jua', 'Noto Sans TC', sans-serif; fill: {{ learn.color }}; stroke: #1a1d3a; stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 1400; stroke-dashoffset: 0; animation: {{ learn.anim }}">{{ learn.ch }}</text>
+      </svg>
+      <div aria-hidden="true" style="display: flex; gap: 8px">
+        <sc-for list="{{ learn.dots }}" as="d" hint-placeholder-count="5">
+          <span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1a1d3a; background: {{ d.bg }}"></span>
+        </sc-for>
+      </div>
+      <button onClick="{{ learn.replay }}" style="min-height: 44px; padding: 6px 18px; border-radius: 14px; border: 3px solid #1a1d3a; background: #ffffff; color: #1a1d3a; font-weight: 700">再寫一次</button>
+    </div>
+    <div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px">
+        <span style="font-family: 'Jua', sans-serif; font-size: 76px; line-height: 1">{{ learn.rom }}</span>
+        <span style="font-size: 18px; color: #454a6b">近似音：{{ learn.zh }}</span>
+      </div>
+      <div style="padding: 16px 18px; border-radius: 20px; border: 3px solid #1a1d3a; background: {{ learn.color }}; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; font-weight: 700">記憶口訣</span>
+        <span style="font-size: 22px; font-weight: 900; line-height: 1.4">{{ learn.memo }}</span>
+      </div>
+      <div style="padding: 12px 18px; border-radius: 20px; border: 3px solid #1a1d3a; background: #ffffff; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+        <span style="font-family: 'Jua', sans-serif; font-size: 40px; line-height: 1.1">{{ learn.word }}</span>
+        <span style="font-size: 18px; font-weight: 700">{{ learn.mean }}</span>
+        <span style="color: #454a6b">{{ learn.wrom }}</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button onClick="{{ learn.speak }}" style="min-height: 50px; padding: 8px 22px; border-radius: 16px; border: 3px solid #1a1d3a; box-shadow: 4px 4px 0 #1a1d3a; background: #ffc233; color: #1a1d3a; font-size: 17px; font-weight: 900">聽發音</button>
+        <button onClick="{{ learn.speakWord }}" style="min-height: 50px; padding: 8px 22px; border-radius: 16px; border: 3px solid #1a1d3a; box-shadow: 4px 4px 0 #1a1d3a; background: #ffffff; color: #1a1d3a; font-size: 17px; font-weight: 700">聽例字</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
+        <button onClick="{{ learn.prev }}" disabled="{{ learn.first }}" style="min-height: 50px; padding: 8px 22px; border-radius: 16px; border: 3px solid #1a1d3a; background: #ffffff; color: #1a1d3a; font-weight: 700; opacity: {{ learn.prevOp }}">上一個</button>
+        <button onClick="{{ learn.next }}" style="min-height: 50px; padding: 8px 26px; border-radius: 16px; border: 3px solid #1a1d3a; box-shadow: 4px 4px 0 #1a1d3a; background: #3ed6ad; color: #1a1d3a; font-size: 17px; font-weight: 900">{{ learn.nextLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isCatch }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 18px">
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 16px 20px; border-radius: 22px; border: 3px solid #1a1d3a; box-shadow: 6px 6px 0 #1a1d3a; background: #ffffff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #454a6b">第 {{ catch.no }} / {{ catch.total }} 顆泡泡</span><span style="font-size: 22px; font-weight: 900">點出唸「<span style="font-family: 'Jua', sans-serif; font-size: 30px">{{ catch.rom }}</span>」的字</span></div>
+      <button onClick="{{ catch.replay }}" style="min-height: 48px; padding: 8px 20px; border-radius: 16px; border: 3px solid #1a1d3a; background: #ffc233; color: #1a1d3a; font-weight: 900">再聽一次</button>
+    </div>
+    <div style="width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ catch.opts }}" as="b" hint-placeholder-count="6">
+        <button onClick="{{ b.pick }}" aria-label="{{ b.ch }}" style="aspect-ratio: 1 / 1; min-height: 88px; border-radius: 50%; border: 3px solid #1a1d3a; box-shadow: 5px 5px 0 #1a1d3a; background: {{ b.bg }}; color: #1a1d3a; opacity: {{ b.op }}; font-family: 'Jua', sans-serif; font-size: 56px; line-height: 1; display: flex; align-items: center; justify-content: center; animation: {{ b.anim }}">{{ b.ch }}</button>
+      </sc-for>
+    </div>
+    <p role="status" style="margin: 0; min-height: 28px; font-size: 18px; font-weight: 900">{{ catch.fb }}</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isQuiz }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+    <div style="width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <span style="font-weight: 700">第 {{ quiz.no }} / {{ quiz.total }} 題</span>
+      <span role="img" aria-label="{{ quiz.heartsAria }}" style="display: flex; gap: 6px">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" fill="{{ quiz.h1 }}" stroke="#1a1d3a" stroke-width="2" stroke-linejoin="round"></path></svg>
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" fill="{{ quiz.h2 }}" stroke="#1a1d3a" stroke-width="2" stroke-linejoin="round"></path></svg>
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" fill="{{ quiz.h3 }}" stroke="#1a1d3a" stroke-width="2" stroke-linejoin="round"></path></svg>
+      </span>
+    </div>
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; min-height: 190px; padding: 22px; border-radius: 26px; border: 3px solid #1a1d3a; box-shadow: 6px 6px 0 #1a1d3a; background: {{ quiz.cardBg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; animation: {{ quiz.cardAnim }}">
+      <sc-if value="{{ quiz.isListen }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ quiz.replay }}" style="min-height: 58px; padding: 10px 30px; border-radius: 18px; border: 3px solid #1a1d3a; background: #ffc233; color: #1a1d3a; font-size: 20px; font-weight: 900">播放發音</button>
+      </sc-if>
+      <sc-if value="{{ quiz.isText }}" hint-placeholder-val="{{ true }}">
+        <div style="font-family: 'Jua', 'Noto Sans TC', sans-serif; font-size: {{ quiz.promptSize }}; line-height: 1.05">{{ quiz.prompt }}</div>
+      </sc-if>
+      <div style="font-weight: 700">{{ quiz.ask }}</div>
+    </div>
+    <div style="width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+      <sc-for list="{{ quiz.opts }}" as="o" hint-placeholder-count="4">
+        <button onClick="{{ o.pick }}" disabled="{{ o.off }}" style="min-height: 76px; padding: 8px; border-radius: 18px; border: 3px solid #1a1d3a; box-shadow: 4px 4px 0 #1a1d3a; background: {{ o.bg }}; color: #1a1d3a; font-family: 'Jua', 'Noto Sans TC', sans-serif; font-size: {{ o.size }}; line-height: 1.2">{{ o.label }}</button>
+      </sc-for>
+    </div>
+    <p role="status" style="margin: 0; min-height: 28px; font-size: 17px; font-weight: 900; text-align: center">{{ quiz.fb }}</p>
+    <sc-if value="{{ quiz.done }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ quiz.next }}" style="min-height: 52px; padding: 8px 34px; border-radius: 16px; border: 3px solid #1a1d3a; box-shadow: 4px 4px 0 #1a1d3a; background: #3ed6ad; color: #1a1d3a; font-size: 17px; font-weight: 900">{{ quiz.nextLabel }}</button>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+  <div style="position: relative; overflow: hidden; min-height: 430px; padding: 36px 20px; box-sizing: border-box; border-radius: 28px; border: 3px solid #1a1d3a; box-shadow: 6px 6px 0 #1a1d3a; background: {{ res.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+    <sc-for list="{{ res.confetti }}" as="c" hint-placeholder-count="0">
+      <span aria-hidden="true" style="position: absolute; top: 0; left: {{ c.left }}; font-family: 'Jua', sans-serif; font-size: 30px; color: {{ c.color }}; opacity: 0; animation: {{ c.anim }}">{{ c.ch }}</span>
+    </sc-for>
+    <div style="position: relative; font-size: 40px; font-weight: 900; line-height: 1.2">{{ res.title }}</div>
+    <div role="img" aria-label="{{ res.starsAria }}" style="position: relative; font-size: 72px; line-height: 1; letter-spacing: 8px; animation: popA 0.7s ease-out both">{{ res.stars }}</div>
+    <div style="position: relative; font-size: 18px; font-weight: 700">{{ res.line }}</div>
+    <div style="position: relative; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px">
+      <button onClick="{{ goHome }}" style="min-height: 52px; padding: 8px 24px; border-radius: 16px; border: 3px solid #1a1d3a; background: #ffffff; color: #1a1d3a; font-weight: 700">回地圖</button>
+      <button onClick="{{ res.again }}" style="min-height: 52px; padding: 8px 24px; border-radius: 16px; border: 3px solid #1a1d3a; background: #ffffff; color: #1a1d3a; font-weight: 700">再玩一次</button>
+      <sc-if value="{{ res.hasNext }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ res.next }}" style="min-height: 52px; padding: 8px 28px; border-radius: 16px; border: 3px solid #1a1d3a; box-shadow: 4px 4px 0 #1a1d3a; background: #ffc233; color: #1a1d3a; font-size: 17px; font-weight: 900">下一關</button>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+</section>
+</sc-if>
+
+</div>
+</div>
+</template>
+<script>
+
+// 小型範本引擎：把 <template> 裡的 {{ }}、sc-if、sc-for 依狀態畫成畫面
+const PROPS = { unlockAll: false, quizLength: 6 };
+let pending = false, comp = null;
+function schedule() { if (pending) return; pending = true; Promise.resolve().then(function () { pending = false; render(); }); }
+class DCLogic {
+  constructor() { this.props = PROPS; }
+  setState(p) { this.state = Object.assign({}, this.state, typeof p === 'function' ? p(this.state) : p); schedule(); }
+  forceUpdate() { schedule(); }
+}
+function lookup(path, scope) {
+  path = path.trim(); if (path === 'true') return true; if (path === 'false') return false;
+  let v = scope; const parts = path.split('.');
+  for (let i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+  return v;
+}
+const WHOLE = /^\s*\{\{([^}]+)\}\}\s*$/, HOLE = /\{\{([^}]+)\}\}/g;
+function fill(str, scope) { return str.replace(HOLE, function (_, p) { const v = lookup(p, scope); return v == null ? '' : v; }); }
+function attrVal(str, scope) { const m = WHOLE.exec(str); return m ? lookup(m[1], scope) : fill(str, scope); }
+function build(node, scope, out) {
+  if (node.nodeType === 3) { out.appendChild(document.createTextNode(fill(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'sc-if') { if (attrVal(node.getAttribute('value') || '', scope)) node.childNodes.forEach(function (c) { build(c, scope, out); }); return; }
+  if (tag === 'sc-for') {
+    const list = attrVal(node.getAttribute('list') || '', scope) || []; const as = node.getAttribute('as') || 'item';
+    list.forEach(function (item, i) { const s = Object.create(scope); s[as] = item; s.$index = i; node.childNodes.forEach(function (c) { build(c, s, out); }); });
+    return;
+  }
+  const el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(node.namespaceURI, node.localName) : document.createElement(tag);
+  for (const a of Array.from(node.attributes)) {
+    if (a.name.indexOf('hint-') === 0) continue;
+    const v = attrVal(a.value, scope);
+    if (/^on[a-z]+$/.test(a.name)) { if (typeof v === 'function') el.addEventListener(a.name.slice(2), v); continue; }
+    if (a.name === 'disabled') { if (v) el.disabled = true; continue; }
+    if (v == null || v === false && a.name.indexOf('aria-') !== 0) continue;
+    el.setAttribute(a.name, String(v));
+  }
+  node.childNodes.forEach(function (c) { build(c, scope, el); });
+  out.appendChild(el);
+}
+function render() {
+  const root = document.getElementById('app'); const tpl = document.getElementById('tpl').content;
+  const before = Array.from(root.querySelectorAll('button')); const fi = before.indexOf(document.activeElement);
+  const frag = document.createDocumentFragment(); const vals = comp.renderVals();
+  tpl.childNodes.forEach(function (c) { build(c, vals, frag); });
+  root.replaceChildren(frag);
+  const after = root.querySelectorAll('button');
+  if (fi >= 0 && after.length === before.length && after[fi]) { try { after[fi].focus({ preventScroll: true }); } catch (e) {} }
+}
+
+
+const RAW = [
+ ['ㅏ','a','ㄚ','直線向右伸出一隻手，張嘴說「啊」','아이','小孩','a-i'],['ㅓ','eo','ㄛ（嘴張大）','手伸向左邊，嘴巴張大說「喔」','어머니','媽媽','eo-meo-ni'],
+ ['ㅗ','o','ㄛ（嘴圓）','短線往上長，嘴唇收圓說「喔」','오이','小黃瓜','o-i'],['ㅜ','u','ㄨ','短線往下掉，嘟嘴說「嗚」','우유','牛奶','u-yu'],
+ ['ㅡ','eu','ㄨ（嘴扁）','一條平平的地板，嘴角拉平','음악','音樂','eu-mak'],
+ ['ㅣ','i','ㄧ','一根直直的柱子，說「衣」','이름','名字','i-reum'],['ㅑ','ya','ㄧㄚ','ㅏ 多一橫，前面多一個 y','야구','棒球','ya-gu'],
+ ['ㅕ','yeo','ㄧㄛ（嘴張大）','ㅓ 多一橫，前面多一個 y','여자','女生','yeo-ja'],['ㅛ','yo','ㄧㄛ（嘴圓）','ㅗ 多一豎，前面多一個 y','요리','料理','yo-ri'],
+ ['ㅠ','yu','ㄧㄨ','ㅜ 多一豎，前面多一個 y','유리','玻璃','yu-ri'],
+ ['ㄱ','g','ㄍ','像一把槍 gun，所以唸 g','가방','包包','ga-bang'],['ㄴ','n','ㄋ','像鼻子 nose 的側面，所以唸 n','나무','樹','na-mu'],
+ ['ㄷ','d','ㄉ','像一扇打開的門 door，所以唸 d','다리','腿、橋','da-ri'],['ㄹ','r / l','ㄌ','像彎來彎去的路 road，所以唸 r','라면','泡麵','ra-myeon'],
+ ['ㅁ','m','ㄇ','像一張方方的嘴 mouth，所以唸 m','모자','帽子','mo-ja'],
+ ['ㅂ','b','ㄅ','像一個水桶 bucket，所以唸 b','바다','海','ba-da'],['ㅅ','s','ㄙ','像滑雪 ski 的人張開雙腳，所以唸 s','사과','蘋果','sa-gwa'],
+ ['ㅇ','不發音','（無）','圓圈像數字 0，放在開頭沒有聲音','아기','嬰兒','a-gi'],['ㅈ','j','ㄐ／ㄗ','像一個水壺 jug，所以唸 j','지도','地圖','ji-do'],
+ ['ㅎ','h','ㄏ','像戴著帽子 hat 的人，所以唸 h','하나','一','ha-na'],
+ ['ㅊ','ch','ㄑ／ㄘ','ㅈ 頭上多一點，像教堂 church 的屋頂','치마','裙子','chi-ma'],['ㅋ','k','ㄎ','ㄱ 多一橫，像一把鑰匙 key','커피','咖啡','keo-pi'],
+ ['ㅌ','t','ㄊ','ㄷ 多一橫，像一排牙齒 teeth','토끼','兔子','to-kki'],['ㅍ','p','ㄆ','像圓周率 π，英文唸 pi','포도','葡萄','po-do'],
+ ['ㄲ','kk','ㄍ（緊音）','兩個 ㄱ 擠在一起，喉嚨用力','꼬리','尾巴','kko-ri'],['ㄸ','tt','ㄉ（緊音）','兩個 ㄷ 擠在一起，喉嚨用力','딸기','草莓','ttal-gi'],
+ ['ㅃ','pp','ㄅ（緊音）','兩個 ㅂ 擠在一起，喉嚨用力','빵','麵包','ppang'],['ㅆ','ss','ㄙ（緊音）','兩個 ㅅ 擠在一起，聲音更尖','쌀','米','ssal'],
+ ['ㅉ','jj','ㄗ（緊音）','兩個 ㅈ 擠在一起，喉嚨用力','짜다','鹹','jja-da'],
+ ['ㅐ','ae','ㄝ','ㅏ 加 ㅣ，嘴巴稍微張大的ㄝ','개','狗','gae'],['ㅔ','e','ㄝ','ㅓ 加 ㅣ，聽起來和 ㅐ 幾乎一樣','네','是','ne'],
+ ['ㅒ','yae','ㄧㄝ','ㅑ 加 ㅣ，前面多一個 y','얘기','聊天','yae-gi'],['ㅖ','ye','ㄧㄝ','ㅕ 加 ㅣ，前面多一個 y','시계','時鐘','si-gye'],
+ ['ㅚ','oe','ㄨㄝ','ㅗ 加 ㅣ，唸起來像 we','회사','公司','hoe-sa'],['ㅟ','wi','ㄨㄧ','ㅜ 加 ㅣ，像「威」','귀','耳朵','gwi'],
+ ['ㅘ','wa','ㄨㄚ','ㅗ 加 ㅏ 手牽手，像「哇」','과자','餅乾','gwa-ja'],['ㅝ','wo','ㄨㄛ','ㅜ 加 ㅓ 手牽手，像「窩」','뭐','什麼','mwo'],
+ ['ㅙ','wae','ㄨㄝ','ㅗ 加 ㅐ 手牽手','돼지','豬','dwae-ji'],['ㅞ','we','ㄨㄝ','ㅜ 加 ㅔ 手牽手','웨이터','服務生','we-i-teo'],
+ ['ㅢ','ui','ㄜㄧ（嘴扁）','ㅡ 加 ㅣ，從扁嘴滑到「衣」','의사','醫生','ui-sa']
+];
+const L = RAW.map(function (a) { return { ch: a[0], rom: a[1], zh: a[2], memo: a[3], word: a[4], mean: a[5], wrom: a[6] }; });
+const STAGES = [
+ { name: '張嘴母音', letters: 'ㅏㅓㅗㅜㅡ', color: '#ff8f8f' }, { name: '加一筆變 y', letters: 'ㅣㅑㅕㅛㅠ', color: '#ffc233' },
+ { name: '子音出發', letters: 'ㄱㄴㄷㄹㅁ', color: '#3ed6ad' }, { name: '子音再五個', letters: 'ㅂㅅㅇㅈㅎ', color: '#7fb4ff' },
+ { name: '吹氣的子音', letters: 'ㅊㅋㅌㅍ', color: '#b49cff' }, { name: '用力的雙子音', letters: 'ㄲㄸㅃㅆㅉ', color: '#ff9fd0' },
+ { name: '母音加 ㅣ', letters: 'ㅐㅔㅒㅖㅚㅟ', color: '#a6e05a' }, { name: '母音手牽手', letters: 'ㅘㅝㅙㅞㅢ', color: '#ffa860' }
+];
+const VOWELS = 'ㅏㅓㅗㅜㅡㅣㅑㅕㅛㅠㅐㅔㅒㅖㅚㅟㅘㅝㅙㅞㅢ';
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const SAME = { 'ㅐ': 'e', 'ㅔ': 'e', 'ㅒ': 'ye', 'ㅖ': 'ye', 'ㅙ': 'we', 'ㅚ': 'we', 'ㅞ': 'we', 'ㅇ': 'silent' };
+const BUBBLE = ['#ff8f8f', '#ffc233', '#3ed6ad', '#7fb4ff', '#b49cff', '#ff9fd0'];
+const SOUNDS_URL = '../hangul-sounds.json';
+const KEY = 'hangul40-adventure';
+const find = function (ch) { return L.find(function (l) { return l.ch === ch; }); };
+const compose = function (c, v) { return String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28); };
+const say = function (l) { return VOWELS.indexOf(l.ch) >= 0 ? compose('ㅇ', l.ch) : compose(l.ch, 'ㅏ'); };
+const shuffle = function (a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+const upTo = function (n) { let s = ''; for (let i = 0; i <= n; i++) s += STAGES[i].letters; return s.split(''); };
+const starText = function (n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); };
+
+class Component extends DCLogic {
+  state = { screen: 'home', stage: 0, step: 'learn', li: 0, flip: 0, stars: {}, xp: 0, src: 'device', note: '', voiceName: '', voiceCount: 0, c: null, q: null, res: null };
+
+  componentDidMount() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    const stars = {}; if (saved.stars) for (let i = 0; i < STAGES.length; i++) { const n = saved.stars[i] | 0; if (n > 0) stars[i] = Math.min(3, n); }
+    this.setState({ stars: stars, xp: saved.xp | 0, src: saved.src === 'file' ? 'file' : 'device' });
+    this.pickVoice = this.pickVoice.bind(this);
+    try { this.pickVoice(); speechSynthesis.addEventListener('voiceschanged', this.pickVoice); } catch (e) {}
+  }
+  componentWillUnmount() { try { speechSynthesis.removeEventListener('voiceschanged', this.pickVoice); } catch (e) {} clearTimeout(this.timer); }
+  save(patch) {
+    const s = Object.assign({}, this.state, patch);
+    try { localStorage.setItem(KEY, JSON.stringify({ stars: s.stars, xp: s.xp, src: s.src })); } catch (e) {}
+    this.setState(patch);
+  }
+
+  pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices(); const ko = vs.filter(function (v) { return /^ko/i.test(v.lang); });
+      this.koVoice = ko.find(function (v) { return /natural|premium|enhanced|google|yuna|sunhi|heami/i.test(v.name); }) || ko[0] || null;
+      this.setState({ voiceName: this.koVoice ? this.koVoice.name : '', voiceCount: vs.length });
+    } catch (e) {}
+  }
+  speak(text) { if (this.state.src === 'file') this.fileSpeak(text); else this.deviceSpeak(text); }
+  deviceSpeak(text) {
+    const self = this;
+    if (!('speechSynthesis' in window)) { this.setState({ note: '這個瀏覽器沒有語音朗讀功能，請把發音來源改成「內建音檔」。' }); return; }
+    try {
+      const vs = speechSynthesis.getVoices();
+      if (vs.length && !this.koVoice) { this.setState({ note: '這台裝置沒有安裝韓語語音，用其他語言的聲音唸會不準，所以先不播放。可以把發音來源改成「內建音檔」。' }); return; }
+      speechSynthesis.cancel(); speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.8; if (this.koVoice) u.voice = this.koVoice;
+      let started = false;
+      u.onstart = function () { started = true; if (self.state.note) self.setState({ note: '' }); };
+      u.onerror = function () { started = true; };
+      speechSynthesis.speak(u);
+      setTimeout(function () { if (!started) self.setState({ note: '裝置語音沒有回應，可以把發音來源改成「內建音檔」。' }); }, 1500);
+    } catch (e) { this.setState({ note: '裝置語音沒有播放成功，可以把發音來源改成「內建音檔」。' }); }
+  }
+  loadSounds() {
+    const self = this;
+    if (!this.soundsReady) {
+      this.soundsReady = fetch(SOUNDS_URL).then(function (r) { return r.json(); }).then(function (j) {
+        self.sIdx = j.i; const bin = atob(j.a); const buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        return new Promise(function (ok, no) { const p = self.actx.decodeAudioData(buf.buffer, ok, no); if (p && p.then) p.then(ok, no); });
+      }).then(function (b) { self.sBuf = b; });
+      this.soundsReady.catch(function () { self.soundsReady = null; });
+    }
+    return this.soundsReady;
+  }
+  fileSpeak(text) {
+    const self = this;
+    try {
+      if (!this.actx) { const AC = window.AudioContext || window.webkitAudioContext; this.actx = new AC(); }
+      if (this.actx.state === 'suspended') this.actx.resume();
+      this.loadSounds().then(function () {
+        const e = self.sIdx[text]; if (!e) return;
+        if (self.sCur) { try { self.sCur.stop(); } catch (x) {} }
+        const src = self.actx.createBufferSource(); src.buffer = self.sBuf; src.connect(self.actx.destination);
+        src.start(0, Math.max(0, e[0] - 0.02), e[1] + 0.07); self.sCur = src;
+        if (self.state.note) self.setState({ note: '' });
+      }).catch(function () { self.setState({ note: '內建音檔沒有載入成功，請再點一次。' }); });
+    } catch (e) { this.setState({ note: '內建音檔沒有載入成功，請再點一次。' }); }
+  }
+
+  // 關卡流程：認識 → 泡泡 → 挑戰 → 結果
+  start(n) {
+    clearTimeout(this.timer);
+    this.setState({ screen: 'stage', stage: n, step: 'learn', li: 0, flip: this.state.flip + 1, note: '', res: null });
+    this.speak(say(find(STAGES[n].letters[0])));
+  }
+  learnGo(d) {
+    const letters = STAGES[this.state.stage].letters; const li = this.state.li + d;
+    if (li >= letters.length) { this.startCatch(); return; }
+    if (li < 0) return;
+    this.setState({ li: li, flip: this.state.flip + 1 }); this.speak(say(find(letters[li])));
+  }
+  options(ans, n, mode) {
+    const s = this.state.stage; const key = function (ch) { return mode === 'listen' ? (SAME[ch] || ch) : find(ch).rom; };
+    const seen = {}; seen[key(ans)] = 1; const out = [];
+    const take = function (list) { list.forEach(function (ch) { if (out.length >= n - 1) return; const k = key(ch); if (seen[k]) return; seen[k] = 1; out.push(ch); }); };
+    take(shuffle(STAGES[s].letters.split(''))); take(shuffle(upTo(s))); take(shuffle(L.map(function (l) { return l.ch; })));
+    return shuffle([ans].concat(out));
+  }
+  startCatch() {
+    const order = shuffle(STAGES[this.state.stage].letters.split(''));
+    this.setState({ step: 'catch', c: { order: order, i: 0, opts: this.options(order[0], 6, 'read'), wrong: [], hit: false, n: 0 } });
+    this.speak(say(find(order[0])));
+  }
+  catchPick(ch) {
+    const self = this; const c = this.state.c; if (!c || c.hit) return;
+    const ans = c.order[c.i];
+    if (ch !== ans) { if (c.wrong.indexOf(ch) < 0) this.setState({ c: Object.assign({}, c, { wrong: c.wrong.concat([ch]), n: c.n + 1 }) }); return; }
+    this.setState({ c: Object.assign({}, c, { hit: true }) }); this.speak(say(find(ans)));
+    this.timer = setTimeout(function () {
+      const cur = self.state.c; if (!cur || self.state.step !== 'catch') return;
+      const i = cur.i + 1;
+      if (i >= cur.order.length) { self.startQuiz(); return; }
+      self.setState({ c: Object.assign({}, cur, { i: i, opts: self.options(cur.order[i], 6, 'read'), wrong: [], hit: false }) });
+      self.speak(say(find(cur.order[i])));
+    }, 900);
+  }
+  setupQ(order, i) {
+    const ans = order[i]; const types = SAME[ans] ? ['read', 'spell'] : ['read', 'spell', 'listen'];
+    const type = types[Math.floor(Math.random() * types.length)];
+    return { ans: ans, type: type, opts: this.options(ans, 4, type) };
+  }
+  startQuiz() {
+    const s = this.state.stage; const len = Math.max(4, Math.min(10, this.props.quizLength == null ? 6 : this.props.quizLength));
+    let order = shuffle(STAGES[s].letters.split('')); const extra = shuffle(upTo(s));
+    while (order.length < len) { const ch = extra[order.length % extra.length]; order.push(ch); }
+    order = order.slice(0, len);
+    const q0 = this.setupQ(order, 0);
+    this.setState({ step: 'quiz', q: Object.assign({ order: order, i: 0, hearts: 3, right: 0, pick: null, n: 0 }, q0) });
+    if (q0.type === 'listen') this.speak(say(find(q0.ans)));
+  }
+  quizAnswer(ch) {
+    const q = this.state.q; if (!q || q.pick) return; const ok = ch === q.ans;
+    this.setState({ q: Object.assign({}, q, { pick: ch, hearts: q.hearts - (ok ? 0 : 1), right: q.right + (ok ? 1 : 0), n: q.n + 1 }) });
+    if (q.type !== 'listen') this.speak(say(find(q.ans)));
+  }
+  quizNext() {
+    const q = this.state.q; const s = this.state.stage;
+    if (q.hearts <= 0 || q.i + 1 >= q.order.length) {
+      const ok = q.hearts > 0; const got = ok ? q.hearts : 0; const gain = ok ? 20 + got * 10 : 5;
+      const stars = Object.assign({}, this.state.stars); stars[s] = Math.max(stars[s] | 0, got);
+      this.save({ step: 'result', stars: stars, xp: this.state.xp + gain, res: { ok: ok, stars: got, gain: gain, right: q.right, total: q.i + 1 } });
+      return;
+    }
+    const nq = this.setupQ(q.order, q.i + 1);
+    this.setState({ q: Object.assign({}, q, nq, { i: q.i + 1, pick: null }) });
+    if (nq.type === 'listen') this.speak(say(find(nq.ans)));
+  }
+
+  renderVals() {
+    const self = this; const s = this.state; const unlockAll = !!this.props.unlockAll;
+    const stg = STAGES[s.stage]; const starOf = function (i) { return s.stars[i] | 0; };
+    const sources = [['device', '裝置語音'], ['file', '內建音檔']].map(function (v) {
+      return { label: v[1], on: s.src === v[0], bg: s.src === v[0] ? '#ffc233' : '#ffffff', pick: function () { self.save({ src: v[0], note: '' }); } };
+    });
+    const stages = STAGES.map(function (st, i) {
+      const locked = !(unlockAll || i === 0 || starOf(i - 1) > 0); const n = starOf(i);
+      return { n: i + 1, name: st.name, letters: st.letters, starText: starText(n), locked: locked,
+        bg: locked ? '#e3e6f0' : st.color, fg: locked ? '#555a7a' : '#1a1d3a',
+        label: locked ? '先通過上一關' : n > 0 ? '已過關，可以再挑戰' : '開始這一關',
+        aria: '第 ' + (i + 1) + ' 關 ' + st.name + (locked ? '，尚未解鎖' : '，' + n + ' 顆星'),
+        go: function () { self.start(i); } };
+    });
+    let starTotal = 0, learned = 0; STAGES.forEach(function (st, i) { starTotal += starOf(i); if (starOf(i) > 0) learned += st.letters.length; });
+    const steps = [['learn', '認識'], ['catch', '泡泡'], ['quiz', '挑戰']].map(function (p) {
+      const on = s.step === p[0] || (s.step === 'result' && p[0] === 'quiz');
+      return { label: p[1], bg: on ? stg.color : '#ffffff' };
+    });
+
+    const ll = find(stg.letters[Math.min(s.li, stg.letters.length - 1)]); const last = s.li >= stg.letters.length - 1;
+    const learn = { ch: ll.ch, aria: '字母 ' + ll.ch, rom: ll.rom, zh: ll.zh, memo: ll.memo, word: ll.word, mean: ll.mean, wrom: ll.wrom, color: stg.color,
+      anim: (s.flip % 2 ? 'drawA' : 'drawB') + ' 1.5s ease-out both', first: s.li === 0, prevOp: s.li === 0 ? '0.45' : '1',
+      nextLabel: last ? '學完了，去點泡泡' : '下一個字',
+      dots: stg.letters.split('').map(function (ch, i) { return { bg: i <= s.li ? stg.color : '#ffffff' }; }),
+      replay: function () { self.setState({ flip: s.flip + 1 }); self.speak(say(ll)); },
+      speak: function () { self.speak(say(ll)); }, speakWord: function () { self.speak(ll.word); },
+      prev: function () { self.learnGo(-1); }, next: function () { self.learnGo(1); } };
+
+    const c = s.c || { order: [stg.letters[0]], i: 0, opts: [], wrong: [], hit: false, n: 0 };
+    const ca = find(c.order[c.i]);
+    const catchV = { no: c.i + 1, total: c.order.length, rom: ca.rom, replay: function () { self.speak(say(ca)); },
+      fb: c.hit ? '答對了！' : c.wrong.length ? '再找找看' : '',
+      opts: c.opts.map(function (ch, i) {
+        const isAns = ch === ca.ch; const wrong = c.wrong.indexOf(ch) >= 0;
+        return { ch: ch, bg: c.hit && isAns ? '#3ed6ad' : wrong ? '#e3e6f0' : BUBBLE[i % 6], op: c.hit && !isAns ? '0.35' : '1',
+          anim: c.hit && isAns ? 'popA 0.5s ease-out both' : wrong ? (c.n % 2 ? 'shakeA' : 'shakeB') + ' 0.4s' : 'bob 2.6s ease-in-out ' + (i * 0.25) + 's infinite',
+          pick: function () { self.catchPick(ch); } };
+      }) };
+
+    const q = s.q || { order: [stg.letters[0]], i: 0, hearts: 3, pick: null, ans: stg.letters[0], type: 'read', opts: [], n: 0 };
+    const qa = find(q.ans); const done = !!q.pick; const ok = q.pick === q.ans; const heart = function (k) { return q.hearts >= k ? '#ff5a5f' : '#ffffff'; };
+    const lastQ = q.hearts <= 0 || q.i + 1 >= q.order.length;
+    const quiz = { no: q.i + 1, total: q.order.length, h1: heart(1), h2: heart(2), h3: heart(3), heartsAria: '剩下 ' + Math.max(0, q.hearts) + ' 顆心', done: done,
+      isListen: q.type === 'listen', isText: q.type !== 'listen', prompt: q.type === 'spell' ? qa.rom : qa.ch, promptSize: q.type === 'spell' ? '68px' : '120px',
+      ask: q.type === 'read' ? '這個字怎麼唸？' : q.type === 'listen' ? '聽到的是哪一個字？' : '哪一個字唸這個音？',
+      cardBg: !done ? '#ffffff' : ok ? '#c9f5e7' : '#ffd9d6', cardAnim: !done ? 'none' : ok ? (q.n % 2 ? 'popA' : 'popB') + ' 0.45s ease-out' : (q.n % 2 ? 'shakeA' : 'shakeB') + ' 0.4s',
+      replay: function () { self.speak(say(qa)); },
+      fb: !done ? '' : ok ? '答對了！' + qa.ch + ' 唸 ' + qa.rom : '答案是 ' + qa.ch + '，唸 ' + qa.rom + '。' + qa.memo,
+      nextLabel: lastQ ? '看結果' : '下一題', next: function () { self.quizNext(); },
+      opts: q.opts.map(function (ch) {
+        const l = find(ch); const isAns = ch === q.ans; const picked = ch === q.pick;
+        return { label: q.type === 'read' ? l.rom : l.ch, size: q.type === 'read' ? '28px' : '44px', off: done,
+          bg: done && isAns ? '#3ed6ad' : done && picked ? '#ff8f8f' : '#ffffff', pick: function () { self.quizAnswer(ch); } };
+      }) };
+
+    const r = s.res || { ok: false, stars: 0, gain: 0, right: 0, total: 0 };
+    const res = { title: r.ok ? '過關了！' : '差一點，再試一次', stars: starText(r.stars), starsAria: r.stars + ' 顆星', bg: r.ok ? stg.color : '#ffffff',
+      line: '答對 ' + r.right + ' / ' + r.total + ' 題，得到 ' + r.gain + ' 經驗值',
+      hasNext: r.ok && s.stage + 1 < STAGES.length, again: function () { self.start(s.stage); }, next: function () { self.start(s.stage + 1); },
+      confetti: r.ok && s.step === 'result' ? Array.from({ length: 18 }, function (_, i) {
+        return { ch: stg.letters[i % stg.letters.length], left: (4 + i * 5.3) + '%', color: i % 3 === 0 ? '#1a1d3a' : i % 3 === 1 ? '#ffffff' : '#2d4fd0',
+          anim: 'fall ' + (2 + (i % 4) * 0.3) + 's ease-in ' + ((i % 6) * 0.15) + 's both' };
+      }) : [] };
+
+    return { sources: sources, starTotal: starTotal, learned: learned, xp: s.xp,
+      voiceStatus: s.src === 'file' ? '合成音檔，準確度有限' : s.voiceName ? '目前語音：' + s.voiceName : s.voiceCount ? '這台裝置沒有韓語語音' : '',
+      hasNote: !!s.note, note: s.note, isHome: s.screen === 'home', isStage: s.screen === 'stage', stages: stages,
+      goHome: function () { clearTimeout(self.timer); self.setState({ screen: 'home', note: '' }); },
+      stageNo: s.stage + 1, stageName: stg.name, steps: steps,
+      isLearn: s.step === 'learn', isCatch: s.step === 'catch', isQuiz: s.step === 'quiz', isResult: s.step === 'result',
+      learn: learn, catch: catchV, quiz: quiz, res: res };
+  }
+}
+
+comp = new Component();
+render();
+if (comp.componentDidMount) comp.componentDidMount();
+</script>
+</body>
+</html>
