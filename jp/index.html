@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日語 50 音大冒險</title>
+<meta name="description" content="日語五十音互動學習：平假名與片假名共十關，寫字動畫、字源口訣、點泡泡和挑戰。">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff5f7}
+a{color:#7a3fd0}a:hover{color:#2b2140}
+button{font:inherit;cursor:pointer}
+button:not(:disabled):active{transform:translate(3px,3px)}
+button:disabled{cursor:default}
+button:focus-visible{outline:4px solid #4a7dff;outline-offset:3px}
+@keyframes drawA{from{stroke-dashoffset:1600;fill-opacity:0}65%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes drawB{from{stroke-dashoffset:1600;fill-opacity:0}65%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes popA{from{transform:scale(.6)}60%{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes popB{from{transform:scale(.6)}60%{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes shakeA{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fall{from{transform:translateY(-60px) rotate(0deg);opacity:1}to{transform:translateY(460px) rotate(320deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 100vh; background: #fff5f7; color: #2b2140; font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; font-size: 16px; line-height: 1.6">
+<div style="max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+
+<header style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between">
+  <div style="display: flex; align-items: center; gap: 16px; min-width: 0">
+    <div aria-hidden="true" style="width: 76px; height: 76px; flex: none; border-radius: 22px; background: #ff9db5; border: 3px solid #2b2140; box-shadow: 5px 5px 0 #2b2140; display: flex; align-items: center; justify-content: center; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 44px; line-height: 1">{{ logo }}</div>
+    <div style="display: flex; flex-direction: column; min-width: 0">
+      <h1 style="margin: 0; font-size: 34px; line-height: 1.2; font-weight: 900">日語 50 音大冒險</h1>
+      <p style="margin: 0; color: #54486e">一行一關，共十關。每關先認識、再點泡泡、最後挑戰拿星星。</p>
+    </div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px">
+    <div style="padding: 8px 16px; border-radius: 16px; background: #ffffff; border: 3px solid #2b2140; display: flex; flex-direction: column; min-width: 86px"><span style="font-size: 13px; color: #54486e">星星</span><span style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.3">{{ starTotal }} / 30</span></div>
+    <div style="padding: 8px 16px; border-radius: 16px; background: #ffffff; border: 3px solid #2b2140; display: flex; flex-direction: column; min-width: 86px"><span style="font-size: 13px; color: #54486e">已學會</span><span style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.3">{{ learned }} / 46</span></div>
+    <div style="padding: 8px 16px; border-radius: 16px; background: #ffffff; border: 3px solid #2b2140; display: flex; flex-direction: column; min-width: 86px"><span style="font-size: 13px; color: #54486e">經驗值</span><span style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 24px; line-height: 1.3">{{ xp }}</span></div>
+  </div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center">
+  <span style="font-size: 14px; color: #54486e">現在練習</span>
+  <sc-for list="{{ scripts }}" as="sc" hint-placeholder-count="2">
+    <button onClick="{{ sc.pick }}" aria-pressed="{{ sc.on }}" style="min-height: 44px; padding: 4px 20px; border-radius: 999px; border: 3px solid #2b2140; background: {{ sc.bg }}; color: #2b2140; font-size: 15px; font-weight: 700">{{ sc.label }}</button>
+  </sc-for>
+  <span style="font-size: 13px; color: #54486e">{{ voiceStatus }}</span>
+</div>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+  <p role="status" style="margin: 0; padding: 10px 14px; border-radius: 14px; background: #ffe3e0; border: 3px solid #2b2140; font-size: 14px">{{ note }}</p>
+</sc-if>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 16px">
+  <h2 style="margin: 0; font-size: 20px; font-weight: 900">選一關開始</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px">
+    <sc-for list="{{ stages }}" as="st" hint-placeholder-count="10">
+      <button onClick="{{ st.go }}" disabled="{{ st.locked }}" aria-label="{{ st.aria }}" style="text-align: left; min-height: 172px; padding: 14px 16px; border-radius: 22px; border: 3px solid #2b2140; box-shadow: 6px 6px 0 #2b2140; background: {{ st.bg }}; color: {{ st.fg }}; display: flex; flex-direction: column; gap: 6px">
+        <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px"><span style="padding: 2px 10px; border-radius: 999px; background: #ffffff; border: 2px solid #2b2140; color: #2b2140; font-size: 13px; font-weight: 700; white-space: nowrap">第 {{ st.n }} 關</span><span style="font-size: 20px; letter-spacing: 1px; white-space: nowrap">{{ st.starText }}</span></span>
+        <span style="font-size: 19px; font-weight: 900">{{ st.name }}</span>
+        <span style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 26px; line-height: 1.2; letter-spacing: 2px; white-space: nowrap">{{ st.letters }}</span>
+        <span style="margin-top: auto; font-size: 14px; font-weight: 700">{{ st.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <p style="margin: 0; font-size: 13px; color: #54486e; max-width: 60em">過關拿到至少一顆星，下一關就會打開。平假名和片假名的星星分開計算。注音是近似音，實際發音以聽到的聲音為準。進度存在這台裝置的瀏覽器裡。</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ isStage }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+    <button onClick="{{ goHome }}" style="min-height: 44px; padding: 6px 18px; border-radius: 14px; border: 3px solid #2b2140; background: #ffffff; color: #2b2140; font-weight: 700">回地圖</button>
+    <h2 style="margin: 0; font-size: 22px; font-weight: 900">第 {{ stageNo }} 關　{{ stageName }}</h2>
+    <div style="display: flex; gap: 8px; margin-left: auto">
+      <sc-for list="{{ steps }}" as="sp" hint-placeholder-count="3">
+        <span style="padding: 4px 14px; border-radius: 999px; border: 2px solid #2b2140; background: {{ sp.bg }}; font-size: 14px; font-weight: 700">{{ sp.label }}</span>
+      </sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{ isLearn }}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: stretch">
+    <div style="flex: 1 1 300px; min-width: 0; background: #ffffff; border: 3px solid #2b2140; box-shadow: 6px 6px 0 #2b2140; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+      <svg viewBox="0 0 300 300" role="img" aria-label="{{ learn.aria }}" style="width: 100%; max-width: 300px; height: auto">
+        <text x="150" y="155" text-anchor="middle" dominant-baseline="central" font-size="220" style="font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; font-weight: 900; fill: {{ learn.color }}; stroke: #2b2140; stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 1600; stroke-dashoffset: 0; animation: {{ learn.anim }}">{{ learn.ch }}</text>
+      </svg>
+      <div aria-hidden="true" style="display: flex; gap: 8px">
+        <sc-for list="{{ learn.dots }}" as="d" hint-placeholder-count="5">
+          <span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid #2b2140; background: {{ d.bg }}"></span>
+        </sc-for>
+      </div>
+      <button onClick="{{ learn.replay }}" style="min-height: 44px; padding: 6px 18px; border-radius: 14px; border: 3px solid #2b2140; background: #ffffff; color: #2b2140; font-weight: 700">再寫一次</button>
+    </div>
+    <div style="flex: 2 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px">
+        <span style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 72px; line-height: 1">{{ learn.rom }}</span>
+        <span style="font-size: 18px; color: #54486e">近似音：{{ learn.zh }}</span>
+        <span style="padding: 2px 14px; border-radius: 999px; border: 2px solid #2b2140; background: #ffffff; font-size: 16px; font-weight: 700">{{ learn.otherLabel }} <span style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 24px; font-weight: 900">{{ learn.other }}</span></span>
+      </div>
+      <div style="padding: 16px 18px; border-radius: 20px; border: 3px solid #2b2140; background: {{ learn.color }}; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px">
+        <div style="width: 84px; height: 84px; flex: none; border-radius: 16px; border: 3px solid #2b2140; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 52px; font-weight: 900; line-height: 1">{{ learn.origin }}</div>
+        <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">字的由來</span><span style="font-size: 20px; font-weight: 900; line-height: 1.4">{{ learn.memo }}</span></div>
+      </div>
+      <div style="padding: 12px 18px; border-radius: 20px; border: 3px solid #2b2140; background: #ffffff; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+        <span style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 36px; line-height: 1.2">{{ learn.word }}</span>
+        <span style="font-size: 18px; font-weight: 700">{{ learn.mean }}</span>
+        <span style="color: #54486e">{{ learn.wrom }}</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button onClick="{{ learn.speak }}" style="min-height: 50px; padding: 8px 22px; border-radius: 16px; border: 3px solid #2b2140; box-shadow: 4px 4px 0 #2b2140; background: #ffd24a; color: #2b2140; font-size: 17px; font-weight: 900">聽發音</button>
+        <button onClick="{{ learn.speakWord }}" style="min-height: 50px; padding: 8px 22px; border-radius: 16px; border: 3px solid #2b2140; box-shadow: 4px 4px 0 #2b2140; background: #ffffff; color: #2b2140; font-size: 17px; font-weight: 700">聽例字</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto">
+        <button onClick="{{ learn.prev }}" disabled="{{ learn.first }}" style="min-height: 50px; padding: 8px 22px; border-radius: 16px; border: 3px solid #2b2140; background: #ffffff; color: #2b2140; font-weight: 700; opacity: {{ learn.prevOp }}">上一個</button>
+        <button onClick="{{ learn.next }}" style="min-height: 50px; padding: 8px 26px; border-radius: 16px; border: 3px solid #2b2140; box-shadow: 4px 4px 0 #2b2140; background: #6fdcc0; color: #2b2140; font-size: 17px; font-weight: 900">{{ learn.nextLabel }}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isCatch }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 18px">
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 16px 20px; border-radius: 22px; border: 3px solid #2b2140; box-shadow: 6px 6px 0 #2b2140; background: #ffffff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #54486e">第 {{ catch.no }} / {{ catch.total }} 顆泡泡</span><span style="font-size: 22px; font-weight: 900">點出唸「<span style="font-family: 'Zen Maru Gothic', sans-serif; font-size: 30px">{{ catch.rom }}</span>」的字</span></div>
+      <button onClick="{{ catch.replay }}" style="min-height: 48px; padding: 8px 20px; border-radius: 16px; border: 3px solid #2b2140; background: #ffd24a; color: #2b2140; font-weight: 900">再聽一次</button>
+    </div>
+    <div style="width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ catch.opts }}" as="b" hint-placeholder-count="6">
+        <button onClick="{{ b.pick }}" aria-label="{{ b.ch }}" style="aspect-ratio: 1 / 1; min-height: 88px; border-radius: 50%; border: 3px solid #2b2140; box-shadow: 5px 5px 0 #2b2140; background: {{ b.bg }}; color: #2b2140; opacity: {{ b.op }}; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 54px; line-height: 1; display: flex; align-items: center; justify-content: center; animation: {{ b.anim }}">{{ b.ch }}</button>
+      </sc-for>
+    </div>
+    <p role="status" style="margin: 0; min-height: 28px; font-size: 18px; font-weight: 900">{{ catch.fb }}</p>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isQuiz }}" hint-placeholder-val="{{ false }}">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+    <div style="width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <span style="font-weight: 700">第 {{ quiz.no }} / {{ quiz.total }} 題</span>
+      <span role="img" aria-label="{{ quiz.heartsAria }}" style="display: flex; gap: 6px">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" fill="{{ quiz.h1 }}" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"></path></svg>
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" fill="{{ quiz.h2 }}" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"></path></svg>
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" fill="{{ quiz.h3 }}" stroke="#2b2140" stroke-width="2" stroke-linejoin="round"></path></svg>
+      </span>
+    </div>
+    <div style="width: 100%; max-width: 560px; box-sizing: border-box; min-height: 190px; padding: 22px; border-radius: 26px; border: 3px solid #2b2140; box-shadow: 6px 6px 0 #2b2140; background: {{ quiz.cardBg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; animation: {{ quiz.cardAnim }}">
+      <sc-if value="{{ quiz.isListen }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ quiz.replay }}" style="min-height: 58px; padding: 10px 30px; border-radius: 18px; border: 3px solid #2b2140; background: #ffd24a; color: #2b2140; font-size: 20px; font-weight: 900">播放發音</button>
+      </sc-if>
+      <sc-if value="{{ quiz.isText }}" hint-placeholder-val="{{ true }}">
+        <div style="font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; font-weight: 900; font-size: {{ quiz.promptSize }}; line-height: 1.05">{{ quiz.prompt }}</div>
+      </sc-if>
+      <div style="font-weight: 700">{{ quiz.ask }}</div>
+    </div>
+    <div style="width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+      <sc-for list="{{ quiz.opts }}" as="o" hint-placeholder-count="4">
+        <button onClick="{{ o.pick }}" disabled="{{ o.off }}" style="min-height: 76px; padding: 8px; border-radius: 18px; border: 3px solid #2b2140; box-shadow: 4px 4px 0 #2b2140; background: {{ o.bg }}; color: #2b2140; font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; font-weight: 900; font-size: {{ o.size }}; line-height: 1.2">{{ o.label }}</button>
+      </sc-for>
+    </div>
+    <p role="status" style="margin: 0; min-height: 28px; font-size: 17px; font-weight: 900; text-align: center">{{ quiz.fb }}</p>
+    <sc-if value="{{ quiz.done }}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{ quiz.next }}" style="min-height: 52px; padding: 8px 34px; border-radius: 16px; border: 3px solid #2b2140; box-shadow: 4px 4px 0 #2b2140; background: #6fdcc0; color: #2b2140; font-size: 17px; font-weight: 900">{{ quiz.nextLabel }}</button>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isResult }}" hint-placeholder-val="{{ false }}">
+  <div style="position: relative; overflow: hidden; min-height: 430px; padding: 36px 20px; box-sizing: border-box; border-radius: 28px; border: 3px solid #2b2140; box-shadow: 6px 6px 0 #2b2140; background: {{ res.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center">
+    <sc-for list="{{ res.confetti }}" as="c" hint-placeholder-count="0">
+      <span aria-hidden="true" style="position: absolute; top: 0; left: {{ c.left }}; font-family: 'Zen Maru Gothic', sans-serif; font-weight: 900; font-size: 30px; color: {{ c.color }}; opacity: 0; animation: {{ c.anim }}">{{ c.ch }}</span>
+    </sc-for>
+    <div style="position: relative; font-size: 40px; font-weight: 900; line-height: 1.2">{{ res.title }}</div>
+    <div role="img" aria-label="{{ res.starsAria }}" style="position: relative; font-size: 72px; line-height: 1; letter-spacing: 8px; animation: popA 0.7s ease-out both">{{ res.stars }}</div>
+    <div style="position: relative; font-size: 18px; font-weight: 700">{{ res.line }}</div>
+    <div style="position: relative; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px">
+      <button onClick="{{ goHome }}" style="min-height: 52px; padding: 8px 24px; border-radius: 16px; border: 3px solid #2b2140; background: #ffffff; color: #2b2140; font-weight: 700">回地圖</button>
+      <button onClick="{{ res.again }}" style="min-height: 52px; padding: 8px 24px; border-radius: 16px; border: 3px solid #2b2140; background: #ffffff; color: #2b2140; font-weight: 700">再玩一次</button>
+      <sc-if value="{{ res.hasNext }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ res.next }}" style="min-height: 52px; padding: 8px 28px; border-radius: 16px; border: 3px solid #2b2140; box-shadow: 4px 4px 0 #2b2140; background: #ffd24a; color: #2b2140; font-size: 17px; font-weight: 900">下一關</button>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+</section>
+</sc-if>
+
+</div>
+</div>
+</template>
+<script>
+
+// 小型範本引擎：把 <template> 裡的 {{ }}、sc-if、sc-for 依狀態畫成畫面
+const PROPS = { unlockAll: false, quizLength: 6 };
+let pending = false, comp = null;
+function schedule() { if (pending) return; pending = true; Promise.resolve().then(function () { pending = false; render(); }); }
+class DCLogic {
+  constructor() { this.props = PROPS; }
+  setState(p) { this.state = Object.assign({}, this.state, typeof p === 'function' ? p(this.state) : p); schedule(); }
+  forceUpdate() { schedule(); }
+}
+function lookup(path, scope) {
+  path = path.trim(); if (path === 'true') return true; if (path === 'false') return false;
+  let v = scope; const parts = path.split('.');
+  for (let i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+  return v;
+}
+const WHOLE = /^\s*\{\{([^}]+)\}\}\s*$/, HOLE = /\{\{([^}]+)\}\}/g;
+function fill(str, scope) { return str.replace(HOLE, function (_, p) { const v = lookup(p, scope); return v == null ? '' : v; }); }
+function attrVal(str, scope) { const m = WHOLE.exec(str); return m ? lookup(m[1], scope) : fill(str, scope); }
+function build(node, scope, out) {
+  if (node.nodeType === 3) { out.appendChild(document.createTextNode(fill(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'sc-if') { if (attrVal(node.getAttribute('value') || '', scope)) node.childNodes.forEach(function (c) { build(c, scope, out); }); return; }
+  if (tag === 'sc-for') {
+    const list = attrVal(node.getAttribute('list') || '', scope) || []; const as = node.getAttribute('as') || 'item';
+    list.forEach(function (item, i) { const s = Object.create(scope); s[as] = item; s.$index = i; node.childNodes.forEach(function (c) { build(c, s, out); }); });
+    return;
+  }
+  const el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(node.namespaceURI, node.localName) : document.createElement(tag);
+  for (const a of Array.from(node.attributes)) {
+    if (a.name.indexOf('hint-') === 0) continue;
+    const v = attrVal(a.value, scope);
+    if (/^on[a-z]+$/.test(a.name)) { if (typeof v === 'function') el.addEventListener(a.name.slice(2), v); continue; }
+    if (a.name === 'disabled') { if (v) el.disabled = true; continue; }
+    if (v == null || v === false && a.name.indexOf('aria-') !== 0) continue;
+    el.setAttribute(a.name, String(v));
+  }
+  node.childNodes.forEach(function (c) { build(c, scope, el); });
+  out.appendChild(el);
+}
+function render() {
+  const root = document.getElementById('app'); const tpl = document.getElementById('tpl').content;
+  const before = Array.from(root.querySelectorAll('button')); const fi = before.indexOf(document.activeElement);
+  const frag = document.createDocumentFragment(); const vals = comp.renderVals();
+  tpl.childNodes.forEach(function (c) { build(c, vals, frag); });
+  root.replaceChildren(frag);
+  const after = root.querySelectorAll('button');
+  if (fi >= 0 && after.length === before.length && after[fi]) { try { after[fi].focus({ preventScroll: true }); } catch (e) {} }
+}
+
+
+const RAW = [
+ ['あ','ア','a','ㄚ','安','阿','あめ','雨','ame'],['い','イ','i','ㄧ','以','伊','いぬ','狗','inu'],['う','ウ','u','ㄨ（嘴不用太圓）','宇','宇','うみ','海','umi'],['え','エ','e','ㄝ','衣','江','えき','車站','eki'],['お','オ','o','ㄛ','於','於','おに','鬼','oni'],
+ ['か','カ','ka','ㄎㄚ','加','加','かさ','傘','kasa'],['き','キ','ki','ㄎㄧ','幾','幾','きく','菊花','kiku'],['く','ク','ku','ㄎㄨ','久','久','くも','雲','kumo'],['け','ケ','ke','ㄎㄝ','計','介','けむり','煙','kemuri'],['こ','コ','ko','ㄎㄛ','己','己','こえ','聲音','koe'],
+ ['さ','サ','sa','ㄙㄚ','左','散','さくら','櫻花','sakura'],['し','シ','shi','ㄒㄧ','之','之','しお','鹽','shio'],['す','ス','su','ㄙ','寸','須','すし','壽司','sushi'],['せ','セ','se','ㄙㄝ','世','世','せかい','世界','sekai'],['そ','ソ','so','ㄙㄛ','曽','曽','そら','天空','sora'],
+ ['た','タ','ta','ㄊㄚ','太','多','たこ','章魚','tako'],['ち','チ','chi','ㄑㄧ','知','千','ちかてつ','地下鐵','chikatetsu'],['つ','ツ','tsu','ㄘ','川','川','つき','月亮','tsuki'],['て','テ','te','ㄊㄝ','天','天','てら','寺廟','tera'],['と','ト','to','ㄊㄛ','止','止','とり','鳥','tori'],
+ ['な','ナ','na','ㄋㄚ','奈','奈','なつ','夏天','natsu'],['に','ニ','ni','ㄋㄧ','仁','二','にく','肉','niku'],['ぬ','ヌ','nu','ㄋㄨ','奴','奴','ぬの','布','nuno'],['ね','ネ','ne','ㄋㄝ','祢','祢','ねこ','貓','neko'],['の','ノ','no','ㄋㄛ','乃','乃','のり','海苔','nori'],
+ ['は','ハ','ha','ㄏㄚ','波','八','はな','花','hana'],['ひ','ヒ','hi','ㄏㄧ','比','比','ひと','人','hito'],['ふ','フ','fu','ㄈㄨ（雙唇輕輕吹氣）','不','不','ふね','船','fune'],['へ','ヘ','he','ㄏㄝ','部','部','へや','房間','heya'],['ほ','ホ','ho','ㄏㄛ','保','保','ほし','星星','hoshi'],
+ ['ま','マ','ma','ㄇㄚ','末','末','まち','城鎮','machi'],['み','ミ','mi','ㄇㄧ','美','三','みみ','耳朵','mimi'],['む','ム','mu','ㄇㄨ','武','牟','むし','蟲','mushi'],['め','メ','me','ㄇㄝ','女','女','めし','飯','meshi'],['も','モ','mo','ㄇㄛ','毛','毛','もも','桃子','momo'],
+ ['や','ヤ','ya','ㄧㄚ','也','也','やま','山','yama'],['ゆ','ユ','yu','ㄧㄨ','由','由','ゆき','雪','yuki'],['よ','ヨ','yo','ㄧㄛ','与','與','よる','夜晚','yoru'],
+ ['ら','ラ','ra','ㄌㄚ（舌尖輕彈）','良','良','らいねん','明年','rainen'],['り','リ','ri','ㄌㄧ','利','利','りす','松鼠','risu'],['る','ル','ru','ㄌㄨ','留','流','るす','不在家','rusu'],['れ','レ','re','ㄌㄝ','礼','礼','れきし','歷史','rekishi'],['ろ','ロ','ro','ㄌㄛ','呂','呂','ろく','六','roku'],
+ ['わ','ワ','wa','ㄨㄚ','和','和','わたし','我','watashi'],['を','ヲ','o（wo）','ㄛ，和 お 同音','遠','乎','ほんをよむ','讀書','hon o yomu'],['ん','ン','n','ㄣ（鼻音）','无','尓','にほん','日本','nihon']
+];
+const L = RAW.map(function (a) { return { h: a[0], k: a[1], rom: a[2], zh: a[3], ho: a[4], ko: a[5], word: a[6], mean: a[7], wrom: a[8] }; });
+const STAGES = [
+ { name: 'あ行　五個母音', from: 0, n: 5, color: '#ff9db5' }, { name: 'か行', from: 5, n: 5, color: '#ffd24a' }, { name: 'さ行', from: 10, n: 5, color: '#6fdcc0' },
+ { name: 'た行', from: 15, n: 5, color: '#8fc5ff' }, { name: 'な行', from: 20, n: 5, color: '#c3b0ff' }, { name: 'は行', from: 25, n: 5, color: '#ffb38a' },
+ { name: 'ま行', from: 30, n: 5, color: '#b6e36c' }, { name: 'や行', from: 35, n: 3, color: '#ffa9d9' }, { name: 'ら行', from: 38, n: 5, color: '#8fe0f0' }, { name: 'わ行與ん', from: 43, n: 3, color: '#ffc36b' }
+];
+const SAME = { 'お': 'o', 'を': 'o' };
+const BUBBLE = ['#ff9db5', '#ffd24a', '#6fdcc0', '#8fc5ff', '#c3b0ff', '#ffb38a'];
+const KEY = 'kana50-adventure';
+const idxOf = function (i) { const s = STAGES[i]; const out = []; for (let k = 0; k < s.n; k++) out.push(s.from + k); return out; };
+const upTo = function (n) { const out = []; for (let i = 0; i < STAGES[n].from + STAGES[n].n; i++) out.push(i); return out; };
+const shuffle = function (a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+const starText = function (n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); };
+
+class Component extends DCLogic {
+  state = { screen: 'home', script: 'h', stage: 0, step: 'learn', li: 0, flip: 0, stars: { h: {}, k: {} }, xp: 0, note: '', voiceName: '', voiceCount: 0, c: null, q: null, res: null };
+
+  componentDidMount() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    const stars = { h: {}, k: {} };
+    ['h', 'k'].forEach(function (sc) { const src = saved.stars && saved.stars[sc]; if (src) for (let i = 0; i < STAGES.length; i++) { const n = src[i] | 0; if (n > 0) stars[sc][i] = Math.min(3, n); } });
+    this.setState({ stars: stars, xp: saved.xp | 0, script: saved.script === 'k' ? 'k' : 'h' });
+    this.pickVoice = this.pickVoice.bind(this);
+    try { this.pickVoice(); speechSynthesis.addEventListener('voiceschanged', this.pickVoice); } catch (e) {}
+  }
+  componentWillUnmount() { try { speechSynthesis.removeEventListener('voiceschanged', this.pickVoice); } catch (e) {} clearTimeout(this.timer); }
+  save(patch) {
+    const s = Object.assign({}, this.state, patch);
+    try { localStorage.setItem(KEY, JSON.stringify({ stars: s.stars, xp: s.xp, script: s.script })); } catch (e) {}
+    this.setState(patch);
+  }
+
+  pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices(); const ja = vs.filter(function (v) { return /^ja/i.test(v.lang); });
+      this.jaVoice = ja.find(function (v) { return /natural|premium|enhanced|google|kyoko|o-ren|nanami|haruka/i.test(v.name); }) || ja[0] || null;
+      this.setState({ voiceName: this.jaVoice ? this.jaVoice.name : '', voiceCount: vs.length });
+    } catch (e) {}
+  }
+  speak(text) {
+    const self = this;
+    if (!('speechSynthesis' in window)) { this.setState({ note: '這個瀏覽器沒有語音朗讀功能，所以聽不到發音；認字和測驗仍然可以用。' }); return; }
+    try {
+      const vs = speechSynthesis.getVoices();
+      if (vs.length && !this.jaVoice) { this.setState({ note: '這台裝置沒有安裝日語語音，用其他語言的聲音唸會不準，所以先不播放。' }); return; }
+      speechSynthesis.cancel(); speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.8; if (this.jaVoice) u.voice = this.jaVoice;
+      let started = false;
+      u.onstart = function () { started = true; if (self.state.note) self.setState({ note: '' }); };
+      u.onerror = function () { started = true; };
+      speechSynthesis.speak(u);
+      setTimeout(function () { if (!started) self.setState({ note: '語音沒有回應。請確認手機沒有開靜音，並且裝置有安裝日語語音。' }); }, 1500);
+    } catch (e) { this.setState({ note: '語音沒有播放成功。' }); }
+  }
+
+  // 關卡流程：認識 → 泡泡 → 挑戰 → 結果
+  start(n) {
+    clearTimeout(this.timer);
+    this.setState({ screen: 'stage', stage: n, step: 'learn', li: 0, flip: this.state.flip + 1, note: '', res: null });
+    this.speak(L[STAGES[n].from].h);
+  }
+  learnGo(d) {
+    const ids = idxOf(this.state.stage); const li = this.state.li + d;
+    if (li >= ids.length) { this.startCatch(); return; }
+    if (li < 0) return;
+    this.setState({ li: li, flip: this.state.flip + 1 }); this.speak(L[ids[li]].h);
+  }
+  options(ans, n) {
+    const s = this.state.stage; const key = function (i) { return SAME[L[i].h] || L[i].rom; };
+    const seen = {}; seen[key(ans)] = 1; const out = [];
+    const take = function (list) { list.forEach(function (i) { if (out.length >= n - 1) return; const k = key(i); if (seen[k]) return; seen[k] = 1; out.push(i); }); };
+    take(shuffle(idxOf(s))); take(shuffle(upTo(s))); take(shuffle(L.map(function (_, i) { return i; })));
+    return shuffle([ans].concat(out));
+  }
+  startCatch() {
+    const order = shuffle(idxOf(this.state.stage));
+    this.setState({ step: 'catch', c: { order: order, i: 0, opts: this.options(order[0], 6), wrong: [], hit: false, n: 0 } });
+    this.speak(L[order[0]].h);
+  }
+  catchPick(id) {
+    const self = this; const c = this.state.c; if (!c || c.hit) return;
+    const ans = c.order[c.i];
+    if (id !== ans) { if (c.wrong.indexOf(id) < 0) this.setState({ c: Object.assign({}, c, { wrong: c.wrong.concat([id]), n: c.n + 1 }) }); return; }
+    this.setState({ c: Object.assign({}, c, { hit: true }) }); this.speak(L[ans].h);
+    this.timer = setTimeout(function () {
+      const cur = self.state.c; if (!cur || self.state.step !== 'catch') return;
+      const i = cur.i + 1;
+      if (i >= cur.order.length) { self.startQuiz(); return; }
+      self.setState({ c: Object.assign({}, cur, { i: i, opts: self.options(cur.order[i], 6), wrong: [], hit: false }) });
+      self.speak(L[cur.order[i]].h);
+    }, 900);
+  }
+  setupQ(order, i) {
+    const ans = order[i]; const types = SAME[L[ans].h] ? ['read', 'spell', 'pair'] : ['read', 'spell', 'listen', 'pair'];
+    const type = types[Math.floor(Math.random() * types.length)];
+    return { ans: ans, type: type, opts: this.options(ans, 4) };
+  }
+  startQuiz() {
+    const s = this.state.stage; const len = Math.max(4, Math.min(10, this.props.quizLength == null ? 6 : this.props.quizLength));
+    let order = shuffle(idxOf(s)); const extra = shuffle(upTo(s));
+    while (order.length < len) order.push(extra[order.length % extra.length]);
+    order = order.slice(0, len);
+    const q0 = this.setupQ(order, 0);
+    this.setState({ step: 'quiz', q: Object.assign({ order: order, i: 0, hearts: 3, right: 0, pick: null, n: 0 }, q0) });
+    if (q0.type === 'listen') this.speak(L[q0.ans].h);
+  }
+  quizAnswer(id) {
+    const q = this.state.q; if (!q || q.pick != null) return; const ok = id === q.ans;
+    this.setState({ q: Object.assign({}, q, { pick: id, hearts: q.hearts - (ok ? 0 : 1), right: q.right + (ok ? 1 : 0), n: q.n + 1 }) });
+    if (q.type !== 'listen') this.speak(L[q.ans].h);
+  }
+  quizNext() {
+    const q = this.state.q; const s = this.state.stage; const sc = this.state.script;
+    if (q.hearts <= 0 || q.i + 1 >= q.order.length) {
+      const ok = q.hearts > 0; const got = ok ? q.hearts : 0; const gain = ok ? 20 + got * 10 : 5;
+      const stars = { h: Object.assign({}, this.state.stars.h), k: Object.assign({}, this.state.stars.k) }; stars[sc][s] = Math.max(stars[sc][s] | 0, got);
+      this.save({ step: 'result', stars: stars, xp: this.state.xp + gain, res: { ok: ok, stars: got, gain: gain, right: q.right, total: q.i + 1 } });
+      return;
+    }
+    const nq = this.setupQ(q.order, q.i + 1);
+    this.setState({ q: Object.assign({}, q, nq, { i: q.i + 1, pick: null }) });
+    if (nq.type === 'listen') this.speak(L[nq.ans].h);
+  }
+
+  renderVals() {
+    const self = this; const s = this.state; const sc = s.script; const other = sc === 'h' ? 'k' : 'h'; const unlockAll = !!this.props.unlockAll;
+    const stg = STAGES[s.stage]; const ids = idxOf(s.stage); const starOf = function (i) { return s.stars[sc][i] | 0; };
+    const scripts = [['h', '平假名 あ'], ['k', '片假名 ア']].map(function (v) {
+      return { label: v[1], on: sc === v[0], bg: sc === v[0] ? '#ffd24a' : '#ffffff', pick: function () { clearTimeout(self.timer); self.save({ script: v[0], screen: 'home', note: '' }); } };
+    });
+    const stages = STAGES.map(function (st, i) {
+      const locked = !(unlockAll || i === 0 || starOf(i - 1) > 0); const n = starOf(i);
+      return { n: i + 1, name: st.name, letters: idxOf(i).map(function (k) { return L[k][sc]; }).join(''), starText: starText(n), locked: locked,
+        bg: locked ? '#ebe6f0' : st.color, fg: locked ? '#5c5273' : '#2b2140',
+        label: locked ? '先通過上一關' : n > 0 ? '已過關，可再挑戰' : '開始這一關',
+        aria: '第 ' + (i + 1) + ' 關 ' + st.name + (locked ? '，尚未解鎖' : '，' + n + ' 顆星'),
+        go: function () { self.start(i); } };
+    });
+    let starTotal = 0, learned = 0; STAGES.forEach(function (st, i) { starTotal += starOf(i); if (starOf(i) > 0) learned += st.n; });
+    const steps = [['learn', '認識'], ['catch', '泡泡'], ['quiz', '挑戰']].map(function (p) {
+      const on = s.step === p[0] || (s.step === 'result' && p[0] === 'quiz');
+      return { label: p[1], bg: on ? stg.color : '#ffffff' };
+    });
+
+    const ll = L[ids[Math.min(s.li, ids.length - 1)]]; const last = s.li >= ids.length - 1; const org = sc === 'h' ? ll.ho : ll.ko;
+    const learn = { ch: ll[sc], aria: '假名 ' + ll[sc], rom: ll.rom, zh: ll.zh, other: ll[other], otherLabel: sc === 'h' ? '片假名' : '平假名', origin: org,
+      memo: sc === 'h' ? '從漢字「' + org + '」的草書簡化而來' : '取漢字「' + org + '」的一部分而來',
+      word: ll.word, mean: ll.mean, wrom: ll.wrom, color: stg.color,
+      anim: (s.flip % 2 ? 'drawA' : 'drawB') + ' 1.5s ease-out both', first: s.li === 0, prevOp: s.li === 0 ? '0.45' : '1',
+      nextLabel: last ? '學完了，去點泡泡' : '下一個字',
+      dots: ids.map(function (_, i) { return { bg: i <= s.li ? stg.color : '#ffffff' }; }),
+      replay: function () { self.setState({ flip: s.flip + 1 }); self.speak(ll.h); },
+      speak: function () { self.speak(ll.h); }, speakWord: function () { self.speak(ll.word); },
+      prev: function () { self.learnGo(-1); }, next: function () { self.learnGo(1); } };
+
+    const c = s.c || { order: [ids[0]], i: 0, opts: [], wrong: [], hit: false, n: 0 };
+    const ca = L[c.order[c.i]];
+    const catchV = { no: c.i + 1, total: c.order.length, rom: ca.rom, replay: function () { self.speak(ca.h); },
+      fb: c.hit ? '答對了！' : c.wrong.length ? '再找找看' : '',
+      opts: c.opts.map(function (id, i) {
+        const isAns = id === c.order[c.i]; const wrong = c.wrong.indexOf(id) >= 0;
+        return { ch: L[id][sc], bg: c.hit && isAns ? '#6fdcc0' : wrong ? '#ebe6f0' : BUBBLE[i % 6], op: c.hit && !isAns ? '0.35' : '1',
+          anim: c.hit && isAns ? 'popA 0.5s ease-out both' : wrong ? (c.n % 2 ? 'shakeA' : 'shakeB') + ' 0.4s' : 'bob 2.6s ease-in-out ' + (i * 0.25) + 's infinite',
+          pick: function () { self.catchPick(id); } };
+      }) };
+
+    const q = s.q || { order: [ids[0]], i: 0, hearts: 3, pick: null, ans: ids[0], type: 'read', opts: [], n: 0 };
+    const qa = L[q.ans]; const done = q.pick != null; const ok = q.pick === q.ans; const heart = function (k) { return q.hearts >= k ? '#ff5a7a' : '#ffffff'; };
+    const lastQ = q.hearts <= 0 || q.i + 1 >= q.order.length; const t = q.type;
+    const quiz = { no: q.i + 1, total: q.order.length, h1: heart(1), h2: heart(2), h3: heart(3), heartsAria: '剩下 ' + Math.max(0, q.hearts) + ' 顆心', done: done,
+      isListen: t === 'listen', isText: t !== 'listen', prompt: t === 'spell' ? qa.rom : qa[sc], promptSize: t === 'spell' ? '68px' : '120px',
+      ask: t === 'read' ? '這個字怎麼唸？' : t === 'listen' ? '聽到的是哪一個字？' : t === 'spell' ? '哪一個字唸這個音？' : (sc === 'h' ? '它的片假名是哪一個？' : '它的平假名是哪一個？'),
+      cardBg: !done ? '#ffffff' : ok ? '#cdf5ea' : '#ffd9de', cardAnim: !done ? 'none' : ok ? (q.n % 2 ? 'popA' : 'popB') + ' 0.45s ease-out' : (q.n % 2 ? 'shakeA' : 'shakeB') + ' 0.4s',
+      replay: function () { self.speak(qa.h); },
+      fb: !done ? '' : ok ? '答對了！' + qa.h + '／' + qa.k + ' 唸 ' + qa.rom : '答案是 ' + qa.h + '／' + qa.k + '，唸 ' + qa.rom,
+      nextLabel: lastQ ? '看結果' : '下一題', next: function () { self.quizNext(); },
+      opts: q.opts.map(function (id) {
+        const l = L[id]; const isAns = id === q.ans; const picked = id === q.pick;
+        return { label: t === 'read' ? l.rom : t === 'pair' ? l[other] : l[sc], size: t === 'read' ? '28px' : '44px', off: done,
+          bg: done && isAns ? '#6fdcc0' : done && picked ? '#ff9db5' : '#ffffff', pick: function () { self.quizAnswer(id); } };
+      }) };
+
+    const r = s.res || { ok: false, stars: 0, gain: 0, right: 0, total: 0 };
+    const res = { title: r.ok ? '過關了！' : '差一點，再試一次', stars: starText(r.stars), starsAria: r.stars + ' 顆星', bg: r.ok ? stg.color : '#ffffff',
+      line: '答對 ' + r.right + ' / ' + r.total + ' 題，得到 ' + r.gain + ' 經驗值',
+      hasNext: r.ok && s.stage + 1 < STAGES.length, again: function () { self.start(s.stage); }, next: function () { self.start(s.stage + 1); },
+      confetti: r.ok && s.step === 'result' ? Array.from({ length: 18 }, function (_, i) {
+        return { ch: L[ids[i % ids.length]][i % 2 ? other : sc], left: (4 + i * 5.3) + '%', color: i % 3 === 0 ? '#2b2140' : i % 3 === 1 ? '#ffffff' : '#7a3fd0',
+          anim: 'fall ' + (2 + (i % 4) * 0.3) + 's ease-in ' + ((i % 6) * 0.15) + 's both' };
+      }) : [] };
+
+    return { logo: sc === 'h' ? 'あ' : 'ア', scripts: scripts, starTotal: starTotal, learned: learned, xp: s.xp,
+      voiceStatus: s.voiceName ? '語音：' + s.voiceName : s.voiceCount ? '這台裝置沒有日語語音' : '',
+      hasNote: !!s.note, note: s.note, isHome: s.screen === 'home', isStage: s.screen === 'stage', stages: stages,
+      goHome: function () { clearTimeout(self.timer); self.setState({ screen: 'home', note: '' }); },
+      stageNo: s.stage + 1, stageName: stg.name, steps: steps,
+      isLearn: s.step === 'learn', isCatch: s.step === 'catch', isQuiz: s.step === 'quiz', isResult: s.step === 'result',
+      learn: learn, catch: catchV, quiz: quiz, res: res };
+  }
+}
+
+comp = new Component();
+render();
+if (comp.componentDidMount) comp.componentDidMount();
+</script>
+</body>
+</html>
