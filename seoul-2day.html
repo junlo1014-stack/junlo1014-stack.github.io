@@ -68,16 +68,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #0B6B3A;outline-offset:2p
           <sc-if value="{{ s.on }}" hint-placeholder-val="{{ false }}">
             <div style="padding: 2px 14px 12px; display: flex; flex-direction: column; gap: 10px">
               <p style="margin: 0; font-size: 16px">{{ s.detail }}</p>
-              <sc-if value="{{ s.hasShops }}" hint-placeholder-val="{{ false }}">
-                <div>
-                  <p style="margin: 0 0 4px; font-size: 14px; color: #5A6475">各店韓文名，點了開 Naver 地圖</p>
-                  <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 6px">
-                    <sc-for list="{{ s.shops }}" as="h" hint-placeholder-count="3">
-                      <li style="display: flex"><a href="{{ h.map }}" target="_blank" rel="noopener" style="flex: 1 1 auto; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 6px 12px; border-radius: 8px; background: #F1F4F7; color: #0B6B3A; text-decoration: none; display: grid; grid-template-columns: minmax(0, 1fr) 18px; align-items: center; gap: 10px"><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; line-height: 1.4; color: #5A6475">{{ h.n }}</span><span lang="ko" style="font-size: 17px; line-height: 1.4; font-weight: 700; color: #1B2230; word-break: keep-all">{{ h.ko }}</span><sc-if value="{{ h.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: #5A6475">{{ h.note }}</span></sc-if></span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 16s5-4.600 5-8.500A5 5 0 0 0 4 7.500C4 11.400 9 16 9 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><circle cx="9" cy="7.500" r="1.800" fill="currentColor"></circle></svg></a></li>
-                    </sc-for>
-                  </ul>
-                </div>
-              </sc-if>
               <sc-if value="{{ s.hasRide }}" hint-placeholder-val="{{ false }}">
                 <div style="border-radius: 10px; background: #F1F4F7; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px">
                   <p style="margin: 0; flex: 1 1 220px; font-size: 15px"><span style="font-weight: 700; color: #0B6B3A">怎麼去　</span>{{ s.ride }}</p>
@@ -104,7 +94,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #0B6B3A;outline-offset:2p
                 <p style="margin: 0; font-size: 14px; color: #5A6475">{{ s.tip }}</p>
               </sc-if>
               <sc-if value="{{ s.hasKo }}" hint-placeholder-val="{{ false }}">
-                <p style="margin: 0; font-size: 14px; color: #5A6475">韓文（給司機或問路時看）：<span lang="ko" style="font-size: 17px; font-weight: 700; color: #1B2230; word-break: keep-all">{{ s.ko }}</span></p>
+                <p style="margin: 0; font-size: 14px; color: #5A6475">韓文（給司機或問路時看）：<span lang="ko" style="font-size: 17px; font-weight: 700; color: #1B2230">{{ s.ko }}</span></p>
               </sc-if>
               <div style="border-top: 1px solid #D5DAE2; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px">
                 <button type="button" onClick="{{ s.gone }}" aria-pressed="{{ s.isGone }}" style="flex: 1 1 140px; min-height: 44px; border: 0; border-radius: 8px; background: {{ s.gbg }}; color: {{ s.gfg }}; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.500 7.500 13.500 14.500 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ s.gtext }}</button>
@@ -154,7 +144,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #0B6B3A;outline-offset:2p
         <p style="margin: 0 0 10px; font-size: 15px">行李多時用。第一航廈 1 樓 5B 月台，成人 17,000 韓元，飯店門口下車，約 1.5 小時，塞車更久。</p>
         <h3 style="margin: 0; font-size: 16px; color: #0B6B3A">回程：機場快線普通車</h3>
         <p style="margin: 0 0 10px; font-size: 15px">首爾站上車，約 4,750 韓元、61 分鐘。在「인천공항1터미널」下車，終點寫「검암」的車到不了機場。</p>
-        <h3 style="margin: 0; font-size: 16px; color: #0B6B3A">到飯店之後：兩天共 9 段車</h3>
+        <h3 style="margin: 0; font-size: 16px; color: #0B6B3A">到飯店之後：兩天共 8 段車</h3>
         <p style="margin: 0; font-size: 15px">只用到 2、3、4 號線和機場快線，轉車只有 3/14 早上在忠武路站兩次。兩人各一張 T-money，10 公里內 1,550 韓元。</p>
       </section>
       <section style="background: #FFFFFF; border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(20, 30, 50, .12)">
@@ -197,19 +187,20 @@ class Component extends DCLogic {
   DAYS = [
     { name: '3/13', title: '3/13（六）抵達、聖水洞、COEX', stops: [
       { t: '07:05', tz: 8, name: '桃園起飛（BR170）', sub: '桃園第二航廈 → 仁川第一航廈', detail: '05:00 左右到機場。機場捷運首班來不及，要另外安排交通。' },
-      { t: '10:30', name: '抵達仁川第一航廈', sub: '入境、領行李、買 T-money', ko: '인천국제공항 제1여객터미널', detail: '跟「Arrival／도착」指標走。還沒辦過自動通關（SeS）的人，先到入境審查前的 A 區或 F 區現場辦（07:00～22:00，免費，滿 17 歲），當次就能走自動通關；櫃台沒開就排「Foreign Passport」（按指紋、拍照）。入境後看螢幕找 BR170 的轉盤領行李 → 海關（沒超過 800 美元、沒帶肉類和水果就不用申報）→ 1 樓入境大廳。在大廳買 T-money 並用韓元現金加值、換第一天要用的韓元、開 eSIM、上廁所。', tip: '電子入境卡 3/10 之後先填好，兩人各一份，網站還沒恢復就在飛機上填紙本；飯店英文名稱、地址、電話先存在手機。肉乾、肉鬆、含肉泡麵、水果不能帶進韓國。' },
+      { t: '10:30', name: '抵達仁川第一航廈', sub: '入境、領行李、買 T-money', ko: '인천국제공항 제1여객터미널', detail: '跟「Arrival／도착」指標走：入境審查排「Foreign Passport」（按指紋、拍照）→ 看螢幕找 BR170 的轉盤領行李 → 海關（沒超過 800 美元、沒帶肉類和水果就不用申報）→ 1 樓入境大廳。在大廳買 T-money 並用韓元現金加值、換第一天要用的韓元、開 eSIM、上廁所。', tip: '電子入境卡 3/10 之後先填好，兩人各一份；飯店英文名稱、地址、電話先存在手機。肉乾、肉鬆、含肉泡麵、水果不能帶進韓國。' },
       { t: '13:00', name: '飯店寄放行李', sub: '機場快線到首爾站，換 4 號線', ko: '동대문역사문화공원역', from: 't1', to: 'ddp', via: 'seoulx', ride: '約 11:40 到機場地下 1 樓交通中心，走藍色「일반열차」（普通車）閘門刷 T-money，坐到終點首爾站，約 59 分。上到地下 3 樓過轉乘閘門，走約 300 公尺的通道換 4 號線，往 불암산・진접 方向，4 站，約 8 分。', a: [this.A, 'M26 556V380Q26 360 46 360H60'], b: [this.B, 'M60 360V300Q60 280 80 280H260Q280 280 280 260V190'], detail: '東大門歷史文化公園站從 4 號出口出站，飯店就在出口旁。先寄放行李，15:00 後才能入住，晚上回來再辦。', tip: '橘色閘門是直達車，要另外買票，不要走錯。首爾站轉乘閘門再刷一次卡不會另外收費，拖行李抓 10 分鐘。行李多就改搭 6001 機場巴士：1 樓 5B 月台，17,000 韓元，約 1.5 小時，飯店門口下車。' },
-      { t: '13:15', name: '廣藏市場午餐', sub: '綠豆煎餅、麻藥飯捲', ko: '광장시장', detail: '從飯店走約 15 分鐘，逛到 13:55。吃完從市場南側過清溪川，往南直走到乙支路 4 街站 4 號出口，約 5～7 分鐘。', tip: '小吃街每天 9:00～23:00。選有標價的攤，點之前先問份量；有些攤只收現金，準備小鈔，找零當場點清。' },
-      { t: '14:30', name: '聖水洞', sub: '必去，逛到 17:15', ko: '성수역', shops: [['OLIVE YOUNG N', '올리브영N 성수'], ['TAMBURINS', '탬버린즈 성수'], ['DIOR', '디올 성수'], ['Point of View', '포인트오브뷰 성수'], ['自然島鹽麵包', '자연도소금빵 성수'], ['HAUS NOWHERE', '하우스 노웨어 서울']], from: 'e4', to: 'seongsu', ride: '乙支路 4 街站搭 2 號線，往 왕십리・성수 方向，7 站，約 14 分，不用轉車。到聖水站走 4 號出口。', a: [this.G, 'M200 190H350Q370 190 370 210V324'], detail: '4 號出口出來，往南走進巷子不到 100 公尺，OLIVE YOUNG N 在右手邊（方向照地圖推算，到 15:05）→ TAMBURINS、DIOR 拍照（到 15:35）→ Point of View（到 16:00）→ 自然島鹽麵包外帶（到 16:20）→ HAUS NOWHERE（到 16:55）→ 走約 13 分鐘回聖水站。', tip: '走累了就不去 HAUS NOWHERE，改到車站旁的 Cafe Onion 坐。快閃店每週都在換，出發前一週再查。' },
+      { t: '13:15', name: '廣藏市場午餐', sub: '綠豆煎餅、麻藥飯捲', ko: '광장시장', detail: '從飯店走約 15 分鐘，吃到 14:10。吃完從市場南側過清溪川，往南直走到乙支路 4 街站 4 號出口，約 5～7 分鐘。', tip: '小吃街每天 9:00～23:00。' },
+      { t: '14:45', name: '聖水洞', sub: '必去，逛到 17:15', ko: '성수역', from: 'e4', to: 'seongsu', ride: '乙支路 4 街站搭 2 號線，往 왕십리・성수 方向，7 站，約 14 分，不用轉車。到聖水站走 4 號出口。', a: [this.G, 'M200 190H350Q370 190 370 210V324'], detail: '4 號出口出來，往南走進巷子不到 100 公尺，OLIVE YOUNG N 在右手邊（方向照地圖推算，到 15:15）→ TAMBURINS、DIOR 拍照（到 15:40）→ Point of View（到 16:05）→ 自然島鹽麵包外帶（到 16:25）→ HAUS NOWHERE（到 16:55）→ 走約 13 分鐘回聖水站。', tip: '走累了就不去 HAUS NOWHERE，改到車站旁的 Cafe Onion 坐。快閃店每週都在換，出發前一週再查。逛街帶護照，OLIVE YOUNG 結帳可以直接退稅。' },
       { t: '17:45', name: 'COEX 星空圖書館', sub: '必去，待到 18:30', ko: '별마당 도서관', from: 'seongsu', to: 'samseong', ride: '聖水站 1 號月台搭 2 號線，往 잠실・강남 方向，8 站，約 17 分。', a: [this.G, 'M370 324V484'], detail: '三成站往 5、6 號出口方向走直通通道，穿過 Millennium 廣場進 COEX Mall，不用出地面，再跟「별마당 도서관」指標走到商場中央。13 公尺高的書牆，免費入場，22:00 關門。', tip: '聖水站 4 號月台是往 신설동 的支線，不要搭。' },
       { t: '18:40', name: '味贊王鹽烤肉晚餐', sub: '必去，三成直營店，吃到 20:10', ko: '맛찬들왕소금구이 삼성직영점', detail: '從商場西側出口到地面，過馬路後找「명인등심」和「디저트39」中間的巷子，進去約 10 公尺，店在 1 樓，共走約 8 分鐘。3.5 公分厚切、熟成 14 天的五花肉，店員全程代烤；一份 18,000 韓元，第一次點同一種肉至少 2 份。', tip: '要等很久就改去熟成到乙支路店：2 號線坐 16 站到乙支路 3 街站，現場候位。' },
-      { t: '21:00', name: '回飯店', sub: '還有精神再逛 DDP、Doota', ko: '동대문역사문화공원역', from: 'samseong', to: 'ddp', ride: '原路回 COEX，穿過商場到三成站，約 12 分鐘；搭 2 號線往 잠실・성수 方向，14 站，約 28 分，不用轉車。', a: [this.G, 'M370 484V210Q370 190 350 190H280'], detail: 'DDP 戶外廣場整晚開放，Doota 開到 24:00。想買衣服可以逛同一條路上的 Hello apM，是零售、可以單件買。apM、apM Luxe、apM PLACE 是批發樓，週五、週六公休，這天不用去。', tip: '車只開到 성수 的話，在聖水站等下一班。' }
+      { t: '21:00', name: '回飯店', sub: '有體力再去明洞夜市或逛 DDP', ko: '동대문역사문화공원역', from: 'samseong', to: 'ddp', ride: '原路回 COEX，穿過商場到三成站，約 12 分鐘；搭 2 號線往 잠실・성수 方向，14 站，約 28 分，不用轉車。', a: [this.G, 'M370 484V210Q370 190 350 190H280'], detail: 'DDP 戶外廣場整晚開放，Doota 開到 24:00。想買衣服可以逛同一條路上的 Hello apM，是零售、可以單件買。apM、apM Luxe、apM PLACE 是批發樓，週五、週六公休，這天不用去。', tip: '想吃明洞夜市的街頭小吃：2 號線多坐 3 站到乙支路入口站，逛 40 分鐘再回來。小吃攤只有傍晚到晚上擺，3/14 中午去的時候還沒開。車只開到 성수 的話，在聖水站等下一班。' }
     ] },
-    { name: '3/14', title: '3/14（日）北村、明洞、回程', stops: [
-      { t: '09:30', name: '退房、寄放行李', sub: '行李下午再回來拿', detail: '飯店 12:00 前退房。退房後把行李寄在飯店，14:30 回來拿。' },
-      { t: '10:05', name: '北村韓屋村', sub: '逛到 11:10', ko: '북촌한옥마을', from: 'ddp', to: 'anguk', ride: '4 號線往 사당 方向 1 站，在忠武路往下走一層樓梯換 3 號線往 대화・구파발 方向 3 站，車程約 8 分，不含轉車。', a: [this.B, 'M280 190V260Q280 280 260 280H120'], b: [this.O, 'M120 280V70'], detail: '安國站 2 號出口出來，沿北村路往北直走約 470 公尺，到「돈미약국」（藥局）左轉，上坡約 250 公尺就是韓屋最密集的一段。核心區只開放 10:00～17:00，是住宅區，請小聲。', tip: '距離和左轉的位置是照地圖推算的，現場以路牌為準。' },
-      { t: '11:45', name: '松炭崔家部隊鍋', sub: '午餐，惠化站旁', ko: '최네집부대찌개 대학로점', from: 'anguk', to: 'hyehwa', ride: '安國站搭 3 號線往 오금 方向 3 站，在忠武路往上走一層換 4 號線往 불암산・진접 方向 3 站，車程約 12 分。', a: [this.O, 'M120 70V280'], b: [this.B, 'M120 280H260Q280 280 280 260V70'], detail: '惠化站 1 號出口附近（出口是照地圖推算的），最後一段用 Naver 地圖導航。香腸多、加起司的松炭式部隊鍋，1969 年創業的老店。', tip: '拉麵要另外加點。每天 11:00～22:00。官網寫店在 5 樓。Naver 找不到店時，先導航到惠化站（혜화역）。' },
-      { t: '13:05', name: '明洞', sub: '逛到 14:15', ko: '명동역', shops: [['OLIVE YOUNG 明洞 TOWN', '올리브영 명동 타운', '選地址是 명동길 53 的，不是 센트럴 명동 타운'], ['LINE FRIENDS SQUARE', '라인프렌즈 스퀘어 명동'], ['MUSINSA Store 明洞', '무신사 스토어 명동']], from: 'hyehwa', to: 'myeong', ride: '12:50 在惠化站搭 4 號線，往 사당・오이도 方向，4 站，約 8 分，不用轉車。', a: [this.B, 'M280 70V260Q280 280 260 280H90'], detail: '明洞站 6 號出口出來，沿主街往北直走約 280 公尺：OLIVE YOUNG 明洞 TOWN（到 13:35）→ 左轉往西 50 公尺到 LINE FRIENDS SQUARE（到 13:50）→ 再往西 150 公尺到 MUSINSA Store 明洞（到 14:08）→ 往北走約 250 公尺到乙支路入口站 6 號出口。', tip: '不用走回明洞站。想拍照可以用明洞聖堂換掉 LINE FRIENDS：在 OLIVE YOUNG 右轉往東約 200 公尺。小吃攤下午 4 點左右才開始擺。距離和轉向是照地圖推算的。' },
+    { name: '3/14', title: '3/14（日）早餐、北村、明洞、回程', stops: [
+      { t: '09:00', name: '退房、寄放行李', sub: '行李下午再回來拿', detail: '飯店 12:00 前退房。退房後把行李寄在飯店，14:30 回來拿。' },
+      { t: '09:30', name: 'Cafe Onion 安國早餐', sub: '韓屋咖啡，吃到 10:15', ko: '어니언 안국', from: 'ddp', to: 'anguk', ride: '09:10 搭 4 號線往 사당 方向 1 站，在忠武路往下走一層樓梯換 3 號線往 대화・구파발 方向 3 站，車程約 8 分，不含轉車。', a: [this.B, 'M280 190V260Q280 280 260 280H120'], b: [this.O, 'M120 280V70'], detail: '安國站 3 號出口出來往北走進桂洞街，約 100 公尺就到（距離照地圖推算）。開在韓屋裡的烘焙咖啡店，招牌是撒滿糖粉的 Pandoro 麵包，週日 9:00 開。', tip: '週末要排隊，內用座位難等；外帶或坐戶外區比較快。備案是 1 號出口旁的 Artist Bakery，每天 7:30 開，主打鹽麵包，外帶排約 20 分鐘。' },
+      { t: '10:15', name: '北村韓屋村', sub: '逛到 11:20', ko: '북촌한옥마을', detail: '從咖啡店往西走約 150 公尺到北村路，沿北村路往北直走，到「돈미약국」（藥局）左轉，上坡約 250 公尺就是韓屋最密集的一段。核心區只開放 10:00～17:00，是住宅區，請小聲。', tip: '距離和左轉的位置是照地圖推算的，現場以路牌為準。' },
+      { t: '11:45', name: '明洞部隊鍋午餐', sub: '吃到 12:45', ko: '명동4길 16-1', from: 'anguk', to: 'myeong', ride: '11:20 在安國站搭 3 號線往 오금 方向 3 站，在忠武路往上走一層換 4 號線往 사당・오이도 方向 1 站，車程約 8 分，不含轉車。', a: [this.O, 'M120 70V280'], b: [this.B, 'M120 280H90'], detail: '明洞站 6 號出口出來，往西北走約 300 公尺到明洞 4 街 16-1 的 Namginam Budaejjigae，最後一段用 Naver 地圖導航。每天 10:00～23:00，週日有開。', tip: '備案是明洞 10 街 35-20 三樓的明洞松炭部隊鍋，每天 10:00～23:00。部隊鍋通常要點到人數份，拉麵、起司可以另外加。韓文是店的地址。' },
+      { t: '12:50', name: '明洞逛街', sub: '逛到 14:10', ko: '명동길 53', detail: '走到明洞街後往東約 150 公尺：OLIVE YOUNG 明洞 TOWN（到 13:20）→ 左轉往西 50 公尺到 LINE FRIENDS SQUARE（到 13:35）→ 再往西 150 公尺到 MUSINSA Store 明洞（到 14:08）→ 往北走約 250 公尺到乙支路入口站 6 號出口。', tip: '帶護照，OLIVE YOUNG 結帳可以直接退稅。不用走回明洞站。想拍照可以用明洞聖堂換掉 LINE FRIENDS。距離和轉向是照地圖推算的。韓文是 OLIVE YOUNG 的地址。' },
       { t: '14:30', name: '回飯店拿行李', sub: '拿了就回站裡', ko: '동대문역사문화공원역', from: 'eul1', to: 'ddp', ride: '14:15 前在乙支路入口站 6 號出口進站，搭 2 號線往 왕십리・성수 方向，3 站，約 6 分。', a: [this.G, 'M80 190H280'], detail: '拿了行李直接下到東大門歷史文化公園站，搭 4 號線。' },
       { t: '15:10', name: '首爾站樂天超市', sub: '買伴手禮到 15:50', ko: '롯데마트 제타플렉스 서울역점', from: 'ddp', to: 'seoul', ride: '東大門歷史文化公園站搭 4 號線，往 사당・오이도 方向，4 站，約 8 分。', a: [this.B, 'M280 190V260Q280 280 260 280H80Q60 280 60 300V360'], detail: '首爾站走 1 號出口（首爾站廣場），搭手扶梯上去就到。零食、海苔、美妝一次買齊，行李可以免費寄放，也有打包台。', tip: '含肉的泡麵、肉乾不能帶回台灣；泡菜、醬料要放託運行李。' },
       { t: '17:00', name: '仁川第一航廈', sub: '3 樓長榮櫃台報到', ko: '인천국제공항 제1여객터미널', from: 'seoul', to: 't1', ride: '16:00 在首爾站搭機場快線普通車，往 인천공항2터미널 方向，12 站，約 61 分。', a: [this.A, 'M60 360H46Q26 360 26 380V556'], detail: '買完不用走回 4 號線：在首爾站大樓跟「공항철도」指標下樓，刷卡進普通車閘門，下到地下 7 樓月台，抓 10 分鐘。在「인천공항1터미널」下車，不要坐到第二航廈，出站後上 3 樓。', tip: '終點寫「검암」的車到不了機場。' },
@@ -222,17 +213,16 @@ class Component extends DCLogic {
     ['bbq', '訂味贊王鹽 3/13 18:40 兩位', '2 月底；Naver Map 或請飯店代打'],
     ['lib', '看星空圖書館有沒有關閉公告', '2 月底'],
     ['tpe', '安排 3/13 清晨去桃園機場的交通', '05:00 左右要到第二航廈'],
-    ['card', '填韓國電子入境卡', '3/10 之後，官網免費填，兩人各一份；K-ETA 不用申請。官網維修到 1/25，如果延期就在飛機上填紙本'],
+    ['card', '填韓國電子入境卡', '3/10 之後，官網免費填，兩人各一份；K-ETA 不用申請'],
     ['pass', '確認護照效期 6 個月以上', '出發前'],
     ['app', '下載 Naver Map 和 CatchTable', '出發前'],
     ['pack', '交通卡、eSIM、韓元現金、旅平險', '出發前'],
-    ['power', '檢查行動電源標示', '長榮規定單顆 100Wh 以內（20,000mAh 約 74Wh）、每人最多 2 顆，沒標容量不能帶；只能手提，機上不能使用或充電'],
     ['seat', '長榮選位、線上報到', '出發前'],
     ['coat', '帶保暖外套', '早晚接近 0 度，白天約 10 度']
   ];
   LABELS = [
-    ['安國', '北村', 104, 70, 'r'], ['惠化', '部隊鍋', 296, 70, 'l'], ['乙支路4街', '廣藏市場', 200, 160, 'c'],
-    ['東大門歷史文化公園', '飯店', 266, 216, 'r'], ['忠武路', '轉乘站', 134, 300, 'l'], ['明洞', '逛街', 84, 248, 'c'], ['乙支路入口', '', 72, 168, 'c'], ['首爾站', '樂天超市', 76, 362, 'l'],
+    ['安國', '早餐、北村', 104, 70, 'r'], ['惠化', '', 296, 70, 'l'], ['乙支路4街', '廣藏市場', 200, 160, 'c'],
+    ['東大門歷史文化公園', '飯店', 266, 216, 'r'], ['忠武路', '轉乘站', 134, 300, 'l'], ['明洞', '部隊鍋、逛街', 108, 246, 'r'], ['乙支路入口', '', 72, 168, 'c'], ['首爾站', '樂天超市', 76, 362, 'l'],
     ['聖水', '聖水洞', 354, 324, 'r'], ['三成', '圖書館、烤肉', 354, 484, 'r'], ['仁川機場第一航廈', '', 42, 548, 'l']
   ];
   state = this.start();
@@ -242,7 +232,7 @@ class Component extends DCLogic {
   ts(day, s) { const [h, m] = s.t.split(':').map(Number); return Date.UTC(2027, 2, 13 + day, h - (s.tz || 9), m); }
   where() { const now = this.now(); let cur = null, nxt = null;
     this.DAYS.forEach((d, di) => d.stops.forEach((s, si) => { const t = this.ts(di, s); if (t <= now) cur = [di, si]; else if (!nxt) nxt = [di, si]; }));
-    const end = this.ts(1, this.DAYS[1].stops[7]) + 3 * 36e5;
+    const end = this.ts(1, this.DAYS[1].stops[this.DAYS[1].stops.length - 1]) + 3 * 36e5;
     return { now, cur, nxt, phase: !cur ? 'before' : now > end ? 'after' : 'during' }; }
   start() { const w = { cur: null, phase: 'before' }; let s = { view: 0, stop: 0, done: { name: true, hotel: true, ...this.load('seoul2027-todo') }, gone: this.load('seoul2027-gone') };
     try { const r = this.where(); if (r.phase === 'during') s = { ...s, view: r.cur[0], stop: r.cur[1] }; } catch (e) {} return s; }
@@ -255,8 +245,7 @@ class Component extends DCLogic {
     const lab = (k) => { const [x, y, t, a] = this.P[k]; const off = { l: [16, 0], r: [-16, 0], u: [0, -16], d: [0, 16] }[a]; return { t, tf: tf[a], ...this.pct(x + off[0], y + off[1]) }; };
     const stops = D.stops.map((s, i) => { const id = day + '-' + i, isGone = !!gone[id], on = i === stop, isNow = W.phase === 'during' && W.cur[0] === day && W.cur[1] === i;
       const f = s.from ? this.P[s.from] : [0, 0], to = s.to ? this.P[s.to] : [0, 0];
-      return { t: s.t, name: s.name, sub: s.sub, detail: s.detail, tip: s.tip || '', ride: s.ride || '', hasRide: !!s.ride, hasTip: !!s.tip, ko: s.ko || '', hasKo: !!s.ko, hasShops: !!s.shops,
-        shops: (s.shops || []).map(([n, ko, note]) => ({ n, ko, note: note || '', hasNote: !!note, map: 'https://map.naver.com/p/search/' + encodeURIComponent(ko) })),
+      return { t: s.t, name: s.name, sub: s.sub, detail: s.detail, tip: s.tip || '', ride: s.ride || '', hasRide: !!s.ride, hasTip: !!s.tip, ko: s.ko || '', hasKo: !!s.ko,
         map: s.ko ? 'https://map.naver.com/p/search/' + encodeURIComponent(s.ko) : '', on, isGone,
         pick: () => this.setState({ stop: on ? -1 : i }), gone: () => { const g = { ...this.state.gone, [id]: !isGone }; this.save('seoul2027-gone', g); this.setState({ gone: g }); },
         ring: isNow ? '#0B6B3A' : 'transparent', tbg: isNow ? '#0B6B3A' : isGone ? '#E6F4EC' : '#E3E7ED', tfg: isNow ? '#FFFFFF' : isGone ? '#0B6B3A' : '#1B2230', nowChip: isNow ? 'inline-block' : 'none',
